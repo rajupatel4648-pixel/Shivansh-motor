@@ -39,6 +39,8 @@
     .stat-box { flex: 1; background: #0f172a; padding: 10px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
     .stat-box span { display: block; font-size: 11px; color: var(--muted); }
     .stat-box strong { font-size: 16px; color: var(--gold); }
+    .old-due-box { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 13px; }
+    .old-due-box div { display: flex; justify-content: space-between; margin: 3px 0; }
   </style>
 </head>
 <body>
@@ -46,9 +48,8 @@
     <h1>⚡ SHIVANSH MOTOR</h1>
     <p>Motor Winding Data & Customer Billing • Pasid, Sarangarh (C.G.)</p>
     <p style="margin-top: 4px; font-size: 12px; color: #facc15; font-weight: 500;">
-  Prop: Raju Patel | 📞 Mo: 7879609480 | 💬 WhatsApp: 7024300556
-</p>
-
+      Prop: Raju Patel | 📞 Mo: 7879609480 | 💬 WhatsApp: 7024300556
+    </p>
   </header>
 
   <div class="container">
@@ -64,14 +65,34 @@
         <h2>➕ Naya Bill / Customer Entry</h2>
         <input type="hidden" id="bill-id" />
         <div class="row">
-          <div><label>Customer Naam *</label><input type="text" id="c-name" placeholder="Jaise: Ramesh Kumar" /></div>
-          <div><label>Mobile Number</label><input type="tel" id="c-mobile" placeholder="9876543210" /></div>
+          <div>
+            <label>Mobile Number (Hisab Check)</label>
+            <input type="tel" id="c-mobile" placeholder="9876543210" oninput="checkCustomerHistory()" />
+          </div>
+          <div>
+            <label>Customer Naam *</label>
+            <input type="text" id="c-name" placeholder="Jaise: Ramesh Kumar" />
+          </div>
         </div>
+
+        <!-- Purana Hisab Dikhane Wala Box -->
+        <div id="history-box" class="old-due-box hidden">
+          <div style="color:#fca5a5; font-weight:bold; border-bottom:1px solid rgba(239,68,68,0.3); padding-bottom:4px; margin-bottom:4px;">
+            ⚠️ Purana Hisab Mila!
+          </div>
+          <div><span>Purana Baaki (Old Due):</span> <strong id="disp-old-due" style="color:#fca5a5;">₹0</strong></div>
+          <div><span>Naya Bill Baaki:</span> <strong id="disp-new-due">₹0</strong></div>
+          <div style="border-top:1px dashed #94a3b8; padding-top:4px; margin-top:4px; font-size:14px;">
+            <span style="color:#facc15; font-weight:bold;">Kul Total Baaki:</span> 
+            <strong id="disp-grand-due" style="color:#facc15;">₹0</strong>
+          </div>
+        </div>
+
         <label>Motor / Kaam ka Vivaran *</label>
         <input type="text" id="c-work" placeholder="Jaise: 1HP Monoblock Winding + Bearing" />
         <div class="row">
-          <div><label>Total Bill (₹) *</label><input type="number" id="c-total" placeholder="1500" /></div>
-          <div><label>Jama / Advance (₹)</label><input type="number" id="c-paid" placeholder="500" /></div>
+          <div><label>Naya Bill (₹) *</label><input type="number" id="c-total" placeholder="1500" oninput="updateLiveCalc()" /></div>
+          <div><label>Abhi Jama / Advance (₹)</label><input type="number" id="c-paid" placeholder="500" oninput="updateLiveCalc()" /></div>
         </div>
         <button class="btn-primary" onclick="saveBill()">💾 Bill Save Karein</button>
       </div>
@@ -127,12 +148,52 @@
   <script>
     let bills = JSON.parse(localStorage.getItem('sm_bills') || '[]');
     let windings = JSON.parse(localStorage.getItem('sm_windings') || '[]');
+    let currentOldDue = 0;
 
     function switchTab(tab) {
       document.getElementById('tab-billing').classList.toggle('hidden', tab !== 'billing');
       document.getElementById('tab-winding').classList.toggle('hidden', tab !== 'winding');
       document.getElementById('nav-billing').classList.toggle('active', tab === 'billing');
       document.getElementById('nav-winding').classList.toggle('active', tab === 'winding');
+    }
+
+    // Mobile number dalne par purana hisab check karein
+    function checkCustomerHistory() {
+      const editId = document.getElementById('bill-id').value;
+      const rawPhone = document.getElementById('c-mobile').value.replace(/\D/g, '');
+      const historyBox = document.getElementById('history-box');
+
+      if (rawPhone.length >= 10) {
+        const phone10 = rawPhone.slice(-10);
+        // Us mobile number ke saare purane bills khojein (current edit bill ko chhodkar)
+        const prevBills = bills.filter(b => b.mobile && b.mobile.replace(/\D/g, '').slice(-10) === phone10 && b.id !== editId);
+        
+        if (prevBills.length > 0) {
+          // Naam auto-fill karein agar khali hai
+          if (!document.getElementById('c-name').value.trim()) {
+            document.getElementById('c-name').value = prevBills[0].name;
+          }
+          // Purana baaki jodein
+          currentOldDue = prevBills.reduce((sum, b) => sum + (b.total - b.paid), 0);
+          historyBox.classList.remove('hidden');
+          updateLiveCalc();
+          return;
+        }
+      }
+      currentOldDue = 0;
+      historyBox.classList.add('hidden');
+    }
+
+    // Live calculation update karein
+    function updateLiveCalc() {
+      const nayaTotal = parseFloat(document.getElementById('c-total').value) || 0;
+      const nayaPaid = parseFloat(document.getElementById('c-paid').value) || 0;
+      const nayaDue = nayaTotal - nayaPaid;
+      const grandDue = currentOldDue + nayaDue;
+
+      document.getElementById('disp-old-due').innerText = '₹' + currentOldDue;
+      document.getElementById('disp-new-due').innerText = '₹' + nayaDue;
+      document.getElementById('disp-grand-due').innerText = '₹' + grandDue;
     }
 
     function saveBill() {
@@ -153,6 +214,8 @@
       }
       localStorage.setItem('sm_bills', JSON.stringify(bills));
       ['bill-id','c-name','c-mobile','c-work','c-total','c-paid'].forEach(i => document.getElementById(i).value = '');
+      currentOldDue = 0;
+      document.getElementById('history-box').classList.add('hidden');
       renderBills();
     }
 
@@ -165,6 +228,7 @@
       document.getElementById('c-work').value = b.work;
       document.getElementById('c-total').value = b.total;
       document.getElementById('c-paid').value = b.paid;
+      checkCustomerHistory();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -178,9 +242,32 @@
     function sendWhatsApp(id) {
       const b = bills.find(x => x.id === id);
       if (!b) return;
-      const due = b.total - b.paid;
-      const msg = `*SHIVANSH MOTOR*\n_Motor Repairing & Winding, Pasid (Sarangarh)_\n\n*Customer:* ${b.name}\n*Date:* ${b.date}\n*Kaam:* ${b.work}\n*Total Bill:* ₹${b.total}\n*Jama:* ₹${b.paid}\n*Baaki (Due):* ₹${due}\n\nDhanyawad! 🙏`;
+      
+      const currentDue = b.total - b.paid;
       const phone = b.mobile.replace(/\D/g, '');
+      
+      // Us customer ke baaki sabhi bills ka purana baaki nikalein
+      let otherDue = 0;
+      if (phone.length >= 10) {
+        const phone10 = phone.slice(-10);
+        otherDue = bills
+          .filter(item => item.id !== b.id && item.mobile && item.mobile.replace(/\D/g, '').slice(-10) === phone10)
+          .reduce((sum, item) => sum + (item.total - item.paid), 0);
+      }
+
+      const grandTotalDue = otherDue + currentDue;
+
+      let msg = `*SHIVANSH MOTOR*\n_Motor Repairing & Winding, Pasid (Sarangarh)_\n\n*Customer:* ${b.name}\n*Date:* ${b.date}\n*Kaam:* ${b.work}\n------------------------\n*Naya Bill:* ₹${b.total}\n*Abhi Jama:* ₹${b.paid}\n*Is Bill ka Baaki:* ₹${currentDue}`;
+      
+      // Agar purana baaki bhi hai toh message me alag se jodein
+      if (otherDue !== 0) {
+        msg += `\n*Purana Baaki:* ₹${otherDue}\n------------------------\n*KUL TOTAL BAAKI:* ₹${grandTotalDue}`;
+      } else {
+        msg += `\n------------------------\n*Kul Baaki (Due):* ₹${currentDue}`;
+      }
+
+      msg += `\n\nDhanyawad! 🙏`;
+
       const url = phone.length >= 10 ? `https://wa.me/91${phone.slice(-10)}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank');
     }
@@ -197,14 +284,26 @@
       const filtered = bills.filter(b => b.name.toLowerCase().includes(q) || b.mobile.includes(q) || b.work.toLowerCase().includes(q));
       list.innerHTML = filtered.length ? filtered.map(b => {
         const due = b.total - b.paid;
+        
+        // Customer ka overall baaki calculate karein card par dikhane ke liye
+        let totalCustDue = due;
+        const phone = b.mobile ? b.mobile.replace(/\D/g, '') : '';
+        if (phone.length >= 10) {
+          const phone10 = phone.slice(-10);
+          totalCustDue = bills
+            .filter(item => item.mobile && item.mobile.replace(/\D/g, '').slice(-10) === phone10)
+            .reduce((sum, item) => sum + (item.total - item.paid), 0);
+        }
+
         return `<div class="item ${due > 0 ? 'due' : 'paid'}">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong>${b.name}</strong>
-            <span class="badge ${due > 0 ? 'badge-due' : 'badge-paid'}">${due > 0 ? 'Baaki: ₹' + due : 'Paid ✅'}</span>
+            <span class="badge ${due > 0 ? 'badge-due' : 'badge-paid'}">${due > 0 ? 'Is Bill Baaki: ₹' + due : 'Paid ✅'}</span>
           </div>
           <div style="font-size:12px;color:#94a3b8;margin:4px 0;">📞 ${b.mobile || 'N/A'} • 📅 ${b.date}</div>
           <div style="font-size:13px;margin-bottom:6px;">🔧 ${b.work}</div>
           <div style="font-size:13px;">Total: <b>₹${b.total}</b> | Jama: <b style="color:#10b981;">₹${b.paid}</b></div>
+          ${totalCustDue > due ? `<div style="font-size:12px;color:#facc15;margin-top:4px;">📌 Customer ka Kul Baaki (Purana + Naya): <b>₹${totalCustDue}</b></div>` : ''}
           <button class="btn-whatsapp" style="padding:8px;font-size:12px;margin-top:8px;" onclick="sendWhatsApp('${b.id}')">📲 WhatsApp Bill Bhejein</button>
           <div>
             <button class="btn-edit" onclick="editBill('${b.id}')">✏️ Edit</button>
