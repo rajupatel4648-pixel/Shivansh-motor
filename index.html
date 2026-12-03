@@ -35,7 +35,7 @@
     nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; display: flex; border-top: 1px solid #334155; z-index: 20; }
     nav button { margin: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 12px 4px; font-size: 13px; border-top: 3px solid transparent; }
     nav button.active { color: var(--gold); border-top-color: var(--gold); background: rgba(245,158,11,0.08); }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .stats { display: flex; gap: 8px; margin-bottom: 12px; }
     .stat-box { flex: 1; background: #0f172a; padding: 10px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
     .stat-box span { display: block; font-size: 11px; color: var(--muted); }
@@ -111,25 +111,60 @@
       <div class="card">
         <h2>⚙️ Naya Winding Data Save Karein</h2>
         <input type="hidden" id="wind-id" />
-        <label>Motor Naam / Model *</label>
-        <input type="text" id="w-motor" placeholder="Jaise: Crompton 1HP Openwell" />
+        
         <div class="row">
-          <div><label>HP / kW</label><input type="text" id="w-hp" placeholder="1 HP" /></div>
-          <div><label>Phase / RPM</label><input type="text" id="w-phase" placeholder="1-Ph / 2800" /></div>
+          <div style="flex: 2;">
+            <label>Motor Naam / Model *</label>
+            <input type="text" id="w-motor" placeholder="Jaise: Crompton 1HP Openwell" />
+          </div>
+          <div style="flex: 1;">
+            <label>HP / kW</label>
+            <input type="text" id="w-hp" placeholder="1 HP" />
+          </div>
         </div>
+
         <div class="row">
-          <div><label>Running SWG (Gauge)</label><input type="text" id="w-r-swg" placeholder="21 No." /></div>
-          <div><label>Starting SWG (Gauge)</label><input type="text" id="w-s-swg" placeholder="24 No." /></div>
+          <div>
+            <label>Phase Chunein</label>
+            <select id="w-phase" onchange="togglePhaseFields()">
+              <option value="1-Ph">Single Phase (1-Ph)</option>
+              <option value="3-Ph">3 Phase (3-Ph)</option>
+            </select>
+          </div>
+          <div>
+            <label>RPM</label>
+            <input type="text" id="w-rpm" placeholder="Jaise: 2800 / 1440" />
+          </div>
         </div>
+
         <div class="row">
-          <div><label>Running Turns</label><input type="text" id="w-r-turns" placeholder="45-50-55" /></div>
-          <div><label>Starting Turns</label><input type="text" id="w-s-turns" placeholder="60-70" /></div>
+          <div>
+            <label id="lbl-r-swg">Running SWG (Gauge)</label>
+            <input type="text" id="w-r-swg" placeholder="21 No." />
+          </div>
+          <div id="box-s-swg">
+            <label>Starting SWG (Gauge)</label>
+            <input type="text" id="w-s-swg" placeholder="24 No." />
+          </div>
         </div>
+
+        <div class="row">
+          <div>
+            <label id="lbl-r-turns">Running Turns</label>
+            <input type="text" id="w-r-turns" placeholder="45-50-55" />
+          </div>
+          <div id="box-s-turns">
+            <label>Starting Turns</label>
+            <input type="text" id="w-s-turns" placeholder="60-70" />
+          </div>
+        </div>
+
         <div class="row">
           <div><label>Pitch / Slot</label><input type="text" id="w-pitch" placeholder="1-6, 1-8, 1-10 (24 Slot)" /></div>
           <div><label>Total Wire Weight</label><input type="text" id="w-weight" placeholder="1.250 kg" /></div>
         </div>
-        <label>Capacitor / Extra Note</label>
+
+        <label id="lbl-note">Capacitor / Extra Note</label>
         <input type="text" id="w-note" placeholder="Jaise: 25 MFD, Connection 1-4" />
         <button class="btn-primary" onclick="saveWinding()">💾 Winding Data Save Karein</button>
       </div>
@@ -137,7 +172,7 @@
       <div class="card">
         <h2>📖 Saved Winding Data Book</h2>
         <button class="btn-excel" onclick="exportWindingsExcel()">📊 Winding Data Excel Download</button>
-        <input type="text" id="search-wind" placeholder="🔍 Motor naam ya HP khojein..." onkeyup="renderWindings()" />
+        <input type="text" id="search-wind" placeholder="🔍 Motor naam, HP ya Phase khojein..." onkeyup="renderWindings()" />
         <div id="winding-list"></div>
       </div>
     </div>
@@ -158,6 +193,20 @@
       document.getElementById('tab-winding').classList.toggle('hidden', tab !== 'winding');
       document.getElementById('nav-billing').classList.toggle('active', tab === 'billing');
       document.getElementById('nav-winding').classList.toggle('active', tab === 'winding');
+    }
+
+    // Single Phase aur 3 Phase ke hisab se fields dikhana/chhupana
+    function togglePhaseFields() {
+      const phase = document.getElementById('w-phase').value;
+      const is3Ph = (phase === '3-Ph');
+
+      document.getElementById('box-s-swg').classList.toggle('hidden', is3Ph);
+      document.getElementById('box-s-turns').classList.toggle('hidden', is3Ph);
+
+      document.getElementById('lbl-r-swg').innerText = is3Ph ? 'SWG (Gauge)' : 'Running SWG (Gauge)';
+      document.getElementById('lbl-r-turns').innerText = is3Ph ? 'Turns' : 'Running Turns';
+      document.getElementById('lbl-note').innerText = is3Ph ? 'Extra Note (Connection / Star-Delta)' : 'Capacitor / Extra Note';
+      document.getElementById('w-note').placeholder = is3Ph ? 'Jaise: Delta Connection, 36 Slot' : 'Jaise: 25 MFD, Connection 1-4';
     }
 
     // Excel (CSV) Download Helper
@@ -208,17 +257,18 @@
     function exportWindingsExcel() {
       if (!windings.length) return alert('Export karne ke liye koi Winding Data save nahi hai!');
       const rows = [
-        ['Motor Naam / Model', 'HP / kW', 'Phase / RPM', 'Running SWG', 'Starting SWG', 'Running Turns', 'Starting Turns', 'Pitch / Slot', 'Total Wire Weight', 'Capacitor / Note']
+        ['Motor Naam / Model', 'HP / kW', 'Phase', 'RPM', 'Running / Main SWG', 'Starting SWG', 'Running / Main Turns', 'Starting Turns', 'Pitch / Slot', 'Total Wire Weight', 'Capacitor / Note']
       ];
       windings.forEach(w => {
         rows.push([
           w.motor || '',
           w.hp || '',
           w.phase || '',
+          w.rpm || '',
           w.rSwg || '',
-          w.sSwg || '',
+          w.phase === '3-Ph' ? '-' : (w.sSwg || ''),
           w.rTurns || '',
-          w.sTurns || '',
+          w.phase === '3-Ph' ? '-' : (w.sTurns || ''),
           w.pitch || '',
           w.weight || '',
           w.note || ''
@@ -380,16 +430,19 @@
     function saveWinding() {
       const id = document.getElementById('wind-id').value;
       const motor = document.getElementById('w-motor').value.trim();
+      const phase = document.getElementById('w-phase').value;
       if (!motor) return alert('Motor ka naam zaroor likhein!');
+      
       const entry = {
         id: id || Date.now().toString(),
         motor,
         hp: document.getElementById('w-hp').value.trim(),
-        phase: document.getElementById('w-phase').value.trim(),
+        phase: phase,
+        rpm: document.getElementById('w-rpm').value.trim(),
         rSwg: document.getElementById('w-r-swg').value.trim(),
-        sSwg: document.getElementById('w-s-swg').value.trim(),
+        sSwg: phase === '3-Ph' ? '' : document.getElementById('w-s-swg').value.trim(),
         rTurns: document.getElementById('w-r-turns').value.trim(),
-        sTurns: document.getElementById('w-s-turns').value.trim(),
+        sTurns: phase === '3-Ph' ? '' : document.getElementById('w-s-turns').value.trim(),
         pitch: document.getElementById('w-pitch').value.trim(),
         weight: document.getElementById('w-weight').value.trim(),
         note: document.getElementById('w-note').value.trim()
@@ -401,7 +454,9 @@
         windings.unshift(entry);
       }
       localStorage.setItem('sm_windings', JSON.stringify(windings));
-      ['wind-id','w-motor','w-hp','w-phase','w-r-swg','w-s-swg','w-r-turns','w-s-turns','w-pitch','w-weight','w-note'].forEach(i => document.getElementById(i).value = '');
+      ['wind-id','w-motor','w-hp','w-rpm','w-r-swg','w-s-swg','w-r-turns','w-s-turns','w-pitch','w-weight','w-note'].forEach(i => document.getElementById(i).value = '');
+      document.getElementById('w-phase').value = '1-Ph';
+      togglePhaseFields();
       renderWindings();
     }
 
@@ -415,19 +470,30 @@
     function renderWindings() {
       const q = document.getElementById('search-wind').value.toLowerCase();
       const list = document.getElementById('winding-list');
-      const filtered = windings.filter(w => w.motor.toLowerCase().includes(q) || w.hp.toLowerCase().includes(q));
-      list.innerHTML = filtered.length ? filtered.map(w => `
+      const filtered = windings.filter(w =>
+        w.motor.toLowerCase().includes(q) ||
+        (w.hp && w.hp.toLowerCase().includes(q)) ||
+        (w.phase && w.phase.toLowerCase().includes(q))
+      );
+      list.innerHTML = filtered.length ? filtered.map(w => {
+        const is3Ph = (w.phase === '3-Ph');
+        const subInfo = [w.hp, w.phase, w.rpm ? w.rpm + ' RPM' : ''].filter(Boolean).join(' • ');
+        
+        return `
         <div class="item">
-          <strong style="color:#f59e0b;font-size:15px;">⚙️ ${w.motor}</strong> <span style="font-size:12px;color:#93c5fd;">(${w.hp} • ${w.phase})</span>
+          <strong style="color:#f59e0b;font-size:15px;">⚙️ ${w.motor}</strong> <span style="font-size:12px;color:#93c5fd;">(${subInfo})</span>
           <div style="font-size:13px;margin-top:6px;line-height:1.6;">
-            <b>Running:</b> SWG ${w.rSwg || '-'} | Turns: ${w.rTurns || '-'}<br/>
-            <b>Starting:</b> SWG ${w.sSwg || '-'} | Turns: ${w.sTurns || '-'}<br/>
+            ${is3Ph
+              ? `<b>SWG:</b> ${w.rSwg || '-'} | <b>Turns:</b> ${w.rTurns || '-'}<br/>`
+              : `<b>Running:</b> SWG ${w.rSwg || '-'} | Turns: ${w.rTurns || '-'}<br/>
+                 <b>Starting:</b> SWG ${w.sSwg || '-'} | Turns: ${w.sTurns || '-'}<br/>`
+            }
             <b>Pitch:</b> ${w.pitch || '-'} | <b>Weight:</b> ${w.weight || '-'}<br/>
             ${w.note ? `<b>Note:</b> ${w.note}` : ''}
           </div>
           <button class="btn-danger" onclick="deleteWinding('${w.id}')">🗑️ Delete</button>
         </div>
-      `).join('') : '<p style="color:#94a3b8;font-size:13px;margin-top:10px;">Abhi koi winding data save nahi hai.</p>';
+      `}).join('') : '<p style="color:#94a3b8;font-size:13px;margin-top:10px;">Abhi koi winding data save nahi hai.</p>';
     }
 
     renderBills();
