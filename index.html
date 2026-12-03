@@ -22,6 +22,7 @@
     .row > div { flex: 1; }
     button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 12px; }
     .btn-primary { background: var(--accent); color: white; }
+    .btn-excel { background: #10b981; color: #052e16; margin-top: 0; margin-bottom: 10px; padding: 10px; font-size: 13px; }
     .btn-whatsapp { background: #25D366; color: #052e16; }
     .btn-danger { background: var(--red); color: white; padding: 6px 10px; font-size: 12px; width: auto; margin-top: 6px; }
     .btn-edit { background: var(--gold); color: #0f172a; padding: 6px 10px; font-size: 12px; width: auto; margin-top: 6px; margin-right: 6px; }
@@ -99,6 +100,7 @@
 
       <div class="card">
         <h2>📋 Customer Hisab List</h2>
+        <button class="btn-excel" onclick="exportBillsExcel()">📊 Customer Hisab Excel Download</button>
         <input type="text" id="search-bill" placeholder="🔍 Naam ya mobile se khojein..." onkeyup="renderBills()" />
         <div id="bill-list"></div>
       </div>
@@ -134,6 +136,7 @@
 
       <div class="card">
         <h2>📖 Saved Winding Data Book</h2>
+        <button class="btn-excel" onclick="exportWindingsExcel()">📊 Winding Data Excel Download</button>
         <input type="text" id="search-wind" placeholder="🔍 Motor naam ya HP khojein..." onkeyup="renderWindings()" />
         <div id="winding-list"></div>
       </div>
@@ -157,6 +160,73 @@
       document.getElementById('nav-winding').classList.toggle('active', tab === 'winding');
     }
 
+    // Excel (CSV) Download Helper
+    function downloadCSVFile(filename, rows) {
+      const csvContent = rows.map(row =>
+        row.map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(',')
+      ).join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function getTodayTag() {
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+    }
+
+    // 1. Sirf Customer Hisab Excel Export
+    function exportBillsExcel() {
+      if (!bills.length) return alert('Export karne ke liye koi Customer Hisab save nahi hai!');
+      const rows = [
+        ['Date', 'Customer Naam', 'Mobile Number', 'Kaam ka Vivaran', 'Total Bill (Rs)', 'Jama / Paid (Rs)', 'Baaki / Due (Rs)', 'Status']
+      ];
+      bills.forEach(b => {
+        const due = (parseFloat(b.total) || 0) - (parseFloat(b.paid) || 0);
+        rows.push([
+          b.date || '',
+          b.name || '',
+          b.mobile || '',
+          b.work || '',
+          b.total || 0,
+          b.paid || 0,
+          due,
+          due > 0 ? 'Baaki' : 'Paid'
+        ]);
+      });
+      downloadCSVFile(`Customer_Hisab_${getTodayTag()}.csv`, rows);
+    }
+
+    // 2. Sirf Motor Winding Data Excel Export
+    function exportWindingsExcel() {
+      if (!windings.length) return alert('Export karne ke liye koi Winding Data save nahi hai!');
+      const rows = [
+        ['Motor Naam / Model', 'HP / kW', 'Phase / RPM', 'Running SWG', 'Starting SWG', 'Running Turns', 'Starting Turns', 'Pitch / Slot', 'Total Wire Weight', 'Capacitor / Note']
+      ];
+      windings.forEach(w => {
+        rows.push([
+          w.motor || '',
+          w.hp || '',
+          w.phase || '',
+          w.rSwg || '',
+          w.sSwg || '',
+          w.rTurns || '',
+          w.sTurns || '',
+          w.pitch || '',
+          w.weight || '',
+          w.note || ''
+        ]);
+      });
+      downloadCSVFile(`Motor_Winding_Data_${getTodayTag()}.csv`, rows);
+    }
+
     // Mobile number dalne par purana hisab check karein
     function checkCustomerHistory() {
       const editId = document.getElementById('bill-id').value;
@@ -165,15 +235,12 @@
 
       if (rawPhone.length >= 10) {
         const phone10 = rawPhone.slice(-10);
-        // Us mobile number ke saare purane bills khojein (current edit bill ko chhodkar)
         const prevBills = bills.filter(b => b.mobile && b.mobile.replace(/\D/g, '').slice(-10) === phone10 && b.id !== editId);
         
         if (prevBills.length > 0) {
-          // Naam auto-fill karein agar khali hai
           if (!document.getElementById('c-name').value.trim()) {
             document.getElementById('c-name').value = prevBills[0].name;
           }
-          // Purana baaki jodein
           currentOldDue = prevBills.reduce((sum, b) => sum + (b.total - b.paid), 0);
           historyBox.classList.remove('hidden');
           updateLiveCalc();
@@ -246,7 +313,6 @@
       const currentDue = b.total - b.paid;
       const phone = b.mobile.replace(/\D/g, '');
       
-      // Us customer ke baaki sabhi bills ka purana baaki nikalein
       let otherDue = 0;
       if (phone.length >= 10) {
         const phone10 = phone.slice(-10);
@@ -259,7 +325,6 @@
 
       let msg = `*SHIVANSH MOTOR*\n_Motor Repairing & Winding, Pasid (Sarangarh)_\n\n*Customer:* ${b.name}\n*Date:* ${b.date}\n*Kaam:* ${b.work}\n------------------------\n*Naya Bill:* ₹${b.total}\n*Abhi Jama:* ₹${b.paid}\n*Is Bill ka Baaki:* ₹${currentDue}`;
       
-      // Agar purana baaki bhi hai toh message me alag se jodein
       if (otherDue !== 0) {
         msg += `\n*Purana Baaki:* ₹${otherDue}\n------------------------\n*KUL TOTAL BAAKI:* ₹${grandTotalDue}`;
       } else {
@@ -285,7 +350,6 @@
       list.innerHTML = filtered.length ? filtered.map(b => {
         const due = b.total - b.paid;
         
-        // Customer ka overall baaki calculate karein card par dikhane ke liye
         let totalCustDue = due;
         const phone = b.mobile ? b.mobile.replace(/\D/g, '') : '';
         if (phone.length >= 10) {
