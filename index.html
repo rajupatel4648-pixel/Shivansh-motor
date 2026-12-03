@@ -1,22 +1,270 @@
-{
-  "name": "Shivansh Motor",
-  "short_name": "SM",
-  "description": "Motor Repairing, Winding Data & Customer Billing App",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#1d4ed8",
-  "orientation": "portrait",
-  "icons": [
-    {
-      "src": "icon.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png"
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>Shivansh Motor</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #3b82f6; --gold: #f59e0b; --text: #f8fafc; --muted: #94a3b8; --green: #10b981; --red: #ef4444; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header { background: linear-gradient(135deg, #1e3a8a, #0f172a); padding: 16px; border-bottom: 2px solid var(--gold); position: sticky; top: 0; z-index: 10; }
+    header h1 { font-size: 20px; color: var(--gold); letter-spacing: 0.5px; }
+    header p { font-size: 12px; color: var(--muted); }
+    .container { padding: 14px; max-width: 600px; margin: auto; }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 14px; border: 1px solid #334155; }
+    .card h2 { font-size: 16px; margin-bottom: 10px; color: #93c5fd; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-top: 8px; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--text); font-size: 14px; }
+    .row { display: flex; gap: 8px; }
+    .row > div { flex: 1; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 12px; }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-whatsapp { background: #25D366; color: #052e16; }
+    .btn-danger { background: var(--red); color: white; padding: 6px 10px; font-size: 12px; width: auto; margin-top: 6px; }
+    .btn-edit { background: var(--gold); color: #0f172a; padding: 6px 10px; font-size: 12px; width: auto; margin-top: 6px; margin-right: 6px; }
+    .item { background: #0f172a; padding: 12px; border-radius: 8px; margin-top: 10px; border-left: 4px solid var(--accent); }
+    .item.due { border-left-color: var(--red); }
+    .item.paid { border-left-color: var(--green); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+    .badge-due { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .badge-paid { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; display: flex; border-top: 1px solid #334155; z-index: 20; }
+    nav button { margin: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 12px 4px; font-size: 13px; border-top: 3px solid transparent; }
+    nav button.active { color: var(--gold); border-top-color: var(--gold); background: rgba(245,158,11,0.08); }
+    .hidden { display: none; }
+    .stats { display: flex; gap: 8px; margin-bottom: 12px; }
+    .stat-box { flex: 1; background: #0f172a; padding: 10px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
+    .stat-box span { display: block; font-size: 11px; color: var(--muted); }
+    .stat-box strong { font-size: 16px; color: var(--gold); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚡ SHIVANSH MOTOR</h1>
+    <p>Motor Winding Data & Customer Billing • Pasid, Sarangarh (C.G.)</p>
+  </header>
+
+  <div class="container">
+    <!-- TAB 1: BILLING & CUSTOMER HISAB -->
+    <div id="tab-billing">
+      <div class="stats">
+        <div class="stat-box"><span>Total Kaam</span><strong id="stat-total">₹0</strong></div>
+        <div class="stat-box"><span>Jama (Paid)</span><strong id="stat-paid" style="color:#10b981;">₹0</strong></div>
+        <div class="stat-box"><span>Baaki (Due)</span><strong id="stat-due" style="color:#ef4444;">₹0</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>➕ Naya Bill / Customer Entry</h2>
+        <input type="hidden" id="bill-id" />
+        <div class="row">
+          <div><label>Customer Naam *</label><input type="text" id="c-name" placeholder="Jaise: Ramesh Kumar" /></div>
+          <div><label>Mobile Number</label><input type="tel" id="c-mobile" placeholder="9876543210" /></div>
+        </div>
+        <label>Motor / Kaam ka Vivaran *</label>
+        <input type="text" id="c-work" placeholder="Jaise: 1HP Monoblock Winding + Bearing" />
+        <div class="row">
+          <div><label>Total Bill (₹) *</label><input type="number" id="c-total" placeholder="1500" /></div>
+          <div><label>Jama / Advance (₹)</label><input type="number" id="c-paid" placeholder="500" /></div>
+        </div>
+        <button class="btn-primary" onclick="saveBill()">💾 Bill Save Karein</button>
+      </div>
+
+      <div class="card">
+        <h2>📋 Customer Hisab List</h2>
+        <input type="text" id="search-bill" placeholder="🔍 Naam ya mobile se khojein..." onkeyup="renderBills()" />
+        <div id="bill-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: WINDING DATA REGISTER -->
+    <div id="tab-winding" class="hidden">
+      <div class="card">
+        <h2>⚙️ Naya Winding Data Save Karein</h2>
+        <input type="hidden" id="wind-id" />
+        <label>Motor Naam / Model *</label>
+        <input type="text" id="w-motor" placeholder="Jaise: Crompton 1HP Openwell" />
+        <div class="row">
+          <div><label>HP / kW</label><input type="text" id="w-hp" placeholder="1 HP" /></div>
+          <div><label>Phase / RPM</label><input type="text" id="w-phase" placeholder="1-Ph / 2800" /></div>
+        </div>
+        <div class="row">
+          <div><label>Running SWG (Gauge)</label><input type="text" id="w-r-swg" placeholder="21 No." /></div>
+          <div><label>Starting SWG (Gauge)</label><input type="text" id="w-s-swg" placeholder="24 No." /></div>
+        </div>
+        <div class="row">
+          <div><label>Running Turns</label><input type="text" id="w-r-turns" placeholder="45-50-55" /></div>
+          <div><label>Starting Turns</label><input type="text" id="w-s-turns" placeholder="60-70" /></div>
+        </div>
+        <div class="row">
+          <div><label>Pitch / Slot</label><input type="text" id="w-pitch" placeholder="1-6, 1-8, 1-10 (24 Slot)" /></div>
+          <div><label>Total Wire Weight</label><input type="text" id="w-weight" placeholder="1.250 kg" /></div>
+        </div>
+        <label>Capacitor / Extra Note</label>
+        <input type="text" id="w-note" placeholder="Jaise: 25 MFD, Connection 1-4" />
+        <button class="btn-primary" onclick="saveWinding()">💾 Winding Data Save Karein</button>
+      </div>
+
+      <div class="card">
+        <h2>📖 Saved Winding Data Book</h2>
+        <input type="text" id="search-wind" placeholder="🔍 Motor naam ya HP khojein..." onkeyup="renderWindings()" />
+        <div id="winding-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav>
+    <button id="nav-billing" class="active" onclick="switchTab('billing')">🧾 Customer Billing</button>
+    <button id="nav-winding" onclick="switchTab('winding')">⚙️ Winding Data</button>
+  </nav>
+
+  <script>
+    let bills = JSON.parse(localStorage.getItem('sm_bills') || '[]');
+    let windings = JSON.parse(localStorage.getItem('sm_windings') || '[]');
+
+    function switchTab(tab) {
+      document.getElementById('tab-billing').classList.toggle('hidden', tab !== 'billing');
+      document.getElementById('tab-winding').classList.toggle('hidden', tab !== 'winding');
+      document.getElementById('nav-billing').classList.toggle('active', tab === 'billing');
+      document.getElementById('nav-winding').classList.toggle('active', tab === 'winding');
     }
-  ]
-}
+
+    function saveBill() {
+      const id = document.getElementById('bill-id').value;
+      const name = document.getElementById('c-name').value.trim();
+      const mobile = document.getElementById('c-mobile').value.trim();
+      const work = document.getElementById('c-work').value.trim();
+      const total = parseFloat(document.getElementById('c-total').value) || 0;
+      const paid = parseFloat(document.getElementById('c-paid').value) || 0;
+      if (!name || !work) return alert('Customer ka naam aur kaam zaroor likhein!');
+
+      const entry = { id: id || Date.now().toString(), name, mobile, work, total, paid, date: new Date().toLocaleDateString('hi-IN') };
+      if (id) {
+        const idx = bills.findIndex(b => b.id === id);
+        if (idx > -1) bills[idx] = entry;
+      } else {
+        bills.unshift(entry);
+      }
+      localStorage.setItem('sm_bills', JSON.stringify(bills));
+      ['bill-id','c-name','c-mobile','c-work','c-total','c-paid'].forEach(i => document.getElementById(i).value = '');
+      renderBills();
+    }
+
+    function editBill(id) {
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('bill-id').value = b.id;
+      document.getElementById('c-name').value = b.name;
+      document.getElementById('c-mobile').value = b.mobile;
+      document.getElementById('c-work').value = b.work;
+      document.getElementById('c-total').value = b.total;
+      document.getElementById('c-paid').value = b.paid;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteBill(id) {
+      if (!confirm('Kya aap ye bill delete karna chahte hain?')) return;
+      bills = bills.filter(b => b.id !== id);
+      localStorage.setItem('sm_bills', JSON.stringify(bills));
+      renderBills();
+    }
+
+    function sendWhatsApp(id) {
+      const b = bills.find(x => x.id === id);
+      if (!b) return;
+      const due = b.total - b.paid;
+      const msg = `*SHIVANSH MOTOR*\n_Motor Repairing & Winding, Pasid (Sarangarh)_\n\n*Customer:* ${b.name}\n*Date:* ${b.date}\n*Kaam:* ${b.work}\n*Total Bill:* ₹${b.total}\n*Jama:* ₹${b.paid}\n*Baaki (Due):* ₹${due}\n\nDhanyawad! 🙏`;
+      const phone = b.mobile.replace(/\D/g, '');
+      const url = phone.length >= 10 ? `https://wa.me/91${phone.slice(-10)}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    function renderBills() {
+      const q = document.getElementById('search-bill').value.toLowerCase();
+      const list = document.getElementById('bill-list');
+      let tSum = 0, pSum = 0, dSum = 0;
+      bills.forEach(b => { tSum += b.total; pSum += b.paid; dSum += (b.total - b.paid); });
+      document.getElementById('stat-total').innerText = '₹' + tSum;
+      document.getElementById('stat-paid').innerText = '₹' + pSum;
+      document.getElementById('stat-due').innerText = '₹' + dSum;
+
+      const filtered = bills.filter(b => b.name.toLowerCase().includes(q) || b.mobile.includes(q) || b.work.toLowerCase().includes(q));
+      list.innerHTML = filtered.length ? filtered.map(b => {
+        const due = b.total - b.paid;
+        return `<div class="item ${due > 0 ? 'due' : 'paid'}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${b.name}</strong>
+            <span class="badge ${due > 0 ? 'badge-due' : 'badge-paid'}">${due > 0 ? 'Baaki: ₹' + due : 'Paid ✅'}</span>
+          </div>
+          <div style="font-size:12px;color:#94a3b8;margin:4px 0;">📞 ${b.mobile || 'N/A'} • 📅 ${b.date}</div>
+          <div style="font-size:13px;margin-bottom:6px;">🔧 ${b.work}</div>
+          <div style="font-size:13px;">Total: <b>₹${b.total}</b> | Jama: <b style="color:#10b981;">₹${b.paid}</b></div>
+          <button class="btn-whatsapp" style="padding:8px;font-size:12px;margin-top:8px;" onclick="sendWhatsApp('${b.id}')">📲 WhatsApp Bill Bhejein</button>
+          <div>
+            <button class="btn-edit" onclick="editBill('${b.id}')">✏️ Edit</button>
+            <button class="btn-danger" onclick="deleteBill('${b.id}')">🗑️ Delete</button>
+          </div>
+        </div>`;
+      }).join('') : '<p style="color:#94a3b8;font-size:13px;margin-top:10px;">Koi record nahi mila.</p>';
+    }
+
+    function saveWinding() {
+      const id = document.getElementById('wind-id').value;
+      const motor = document.getElementById('w-motor').value.trim();
+      if (!motor) return alert('Motor ka naam zaroor likhein!');
+      const entry = {
+        id: id || Date.now().toString(),
+        motor,
+        hp: document.getElementById('w-hp').value.trim(),
+        phase: document.getElementById('w-phase').value.trim(),
+        rSwg: document.getElementById('w-r-swg').value.trim(),
+        sSwg: document.getElementById('w-s-swg').value.trim(),
+        rTurns: document.getElementById('w-r-turns').value.trim(),
+        sTurns: document.getElementById('w-s-turns').value.trim(),
+        pitch: document.getElementById('w-pitch').value.trim(),
+        weight: document.getElementById('w-weight').value.trim(),
+        note: document.getElementById('w-note').value.trim()
+      };
+      if (id) {
+        const idx = windings.findIndex(w => w.id === id);
+        if (idx > -1) windings[idx] = entry;
+      } else {
+        windings.unshift(entry);
+      }
+      localStorage.setItem('sm_windings', JSON.stringify(windings));
+      ['wind-id','w-motor','w-hp','w-phase','w-r-swg','w-s-swg','w-r-turns','w-s-turns','w-pitch','w-weight','w-note'].forEach(i => document.getElementById(i).value = '');
+      renderWindings();
+    }
+
+    function deleteWinding(id) {
+      if (!confirm('Kya aap ye winding data delete karna chahte hain?')) return;
+      windings = windings.filter(w => w.id !== id);
+      localStorage.setItem('sm_windings', JSON.stringify(windings));
+      renderWindings();
+    }
+
+    function renderWindings() {
+      const q = document.getElementById('search-wind').value.toLowerCase();
+      const list = document.getElementById('winding-list');
+      const filtered = windings.filter(w => w.motor.toLowerCase().includes(q) || w.hp.toLowerCase().includes(q));
+      list.innerHTML = filtered.length ? filtered.map(w => `
+        <div class="item">
+          <strong style="color:#f59e0b;font-size:15px;">⚙️ ${w.motor}</strong> <span style="font-size:12px;color:#93c5fd;">(${w.hp} • ${w.phase})</span>
+          <div style="font-size:13px;margin-top:6px;line-height:1.6;">
+            <b>Running:</b> SWG ${w.rSwg || '-'} | Turns: ${w.rTurns || '-'}<br/>
+            <b>Starting:</b> SWG ${w.sSwg || '-'} | Turns: ${w.sTurns || '-'}<br/>
+            <b>Pitch:</b> ${w.pitch || '-'} | <b>Weight:</b> ${w.weight || '-'}<br/>
+            ${w.note ? `<b>Note:</b> ${w.note}` : ''}
+          </div>
+          <button class="btn-danger" onclick="deleteWinding('${w.id}')">🗑️ Delete</button>
+        </div>
+      `).join('') : '<p style="color:#94a3b8;font-size:13px;margin-top:10px;">Abhi koi winding data save nahi hai.</p>';
+    }
+
+    renderBills();
+    renderWindings();
+  </script>
+</body>
+</html>
