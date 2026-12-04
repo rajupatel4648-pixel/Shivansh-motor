@@ -353,6 +353,28 @@
           </div>
         </div>
 
+        <!-- NAYA ADD KIYA GAYA CONNECTION AUR GROUPING SECTION -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Connection Type</label>
+            <select id="winConnection">
+              <option value="CSR (Common, Starting, Running)">CSR (Common, Starting, Running)</option>
+              <option value="Star Connection (स्टार - Y)">Star Connection (स्टार - Y)</option>
+              <option value="Delta Connection (डेल्टा - Δ)">Delta Connection (डेल्टा - Δ)</option>
+              <option value="Star-Delta Connection (स्टार-डेल्टा)">Star-Delta Connection (स्टार-डेल्टा)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Grouping (Series / Parallel)</label>
+            <select id="winGrouping">
+              <option value="Series (सीरीज)">Series (सीरीज)</option>
+              <option value="2-Parallel (डबल पैरेलल)">2-Parallel (डबल पैरेलल)</option>
+              <option value="3-Parallel (ट्रिपल पैरेलल)">3-Parallel (ट्रिपल पैरेलल)</option>
+              <option value="4-Parallel (फोर पैरेलल)">4-Parallel (फोर पैरेलल)</option>
+            </select>
+          </div>
+        </div>
+
         <div class="form-row">
           <div class="form-group">
             <label>Running SWG (Gauge)</label>
@@ -398,7 +420,7 @@
         <div class="card-title">📖 Saved Winding Data Book</div>
         <button class="btn btn-green" onclick="exportWindingCSV()">📊 Winding Data Excel Download</button>
         <div class="form-group">
-          <input type="text" id="searchWinding" onkeyup="renderWinding()" placeholder="🔍 Model, HP ya Motor Type se khojein...">
+          <input type="text" id="searchWinding" onkeyup="renderWinding()" placeholder="🔍 Model, HP, Connection ya Motor Type se khojein...">
         </div>
         <div id="windingList"></div>
       </div>
@@ -559,6 +581,8 @@
       const hp = document.getElementById('winHp').value.trim();
       const phase = document.getElementById('winPhase').value;
       const rpm = document.getElementById('winRpm').value.trim();
+      const connection = document.getElementById('winConnection').value;
+      const grouping = document.getElementById('winGrouping').value;
       const runSwg = document.getElementById('winRunSwg').value.trim();
       const startSwg = document.getElementById('winStartSwg').value.trim();
       const runTurns = document.getElementById('winRunTurns').value.trim();
@@ -580,6 +604,8 @@
         hp,
         phase,
         rpm,
+        connection,
+        grouping,
         runSwg,
         startSwg,
         runTurns,
@@ -606,6 +632,8 @@
       const filtered = windings.filter(w => 
         w.model.toLowerCase().includes(query) || 
         (w.motorType && w.motorType.toLowerCase().includes(query)) ||
+        (w.connection && w.connection.toLowerCase().includes(query)) ||
+        (w.grouping && w.grouping.toLowerCase().includes(query)) ||
         w.hp.toLowerCase().includes(query)
       );
 
@@ -622,6 +650,7 @@
           </div>
           <div class="record-details">
             <p><b>Phase:</b> ${w.phase} | <b>RPM:</b> ${w.rpm || '-'}</p>
+            <p><b>Conn:</b> ${w.connection || '-'} | <b>Group:</b> ${w.grouping || '-'}</p>
             <p><b>Running:</b> SWG ${w.runSwg || '-'} | Turns: ${w.runTurns || '-'}</p>
             <p><b>Starting:</b> SWG ${w.startSwg || '-'} | Turns: ${w.startTurns || '-'}</p>
             <p><b>Pitch:</b> ${w.pitch || '-'} | <b>Weight:</b> ${w.weight || '-'}</p>
@@ -645,9 +674,9 @@
     function exportWindingCSV() {
       const windings = JSON.parse(localStorage.getItem('shivansh_windings')) || [];
       if (windings.length === 0) return alert("Download karne ke liye koi data nahi hai!");
-      let csv = "Motor Type,Model,HP,Phase,RPM,Running SWG,Starting SWG,Running Turns,Starting Turns,Pitch/Slot,Wire Weight,Note\n";
+      let csv = "Motor Type,Model,HP,Phase,RPM,Connection Type,Grouping,Running SWG,Starting SWG,Running Turns,Starting Turns,Pitch/Slot,Wire Weight,Note\n";
       windings.forEach(w => {
-        csv += `"${w.motorType || ''}","${w.model}","${w.hp}","${w.phase}","${w.rpm}","${w.runSwg}","${w.startSwg}","${w.runTurns}","${w.startTurns}","${w.pitch}","${w.weight}","${w.note}"\n`;
+        csv += `"${w.motorType || ''}","${w.model}","${w.hp}","${w.phase}","${w.rpm}","${w.connection || ''}","${w.grouping || ''}","${w.runSwg}","${w.startSwg}","${w.runTurns}","${w.startTurns}","${w.pitch}","${w.weight}","${w.note}"\n`;
       });
       downloadFile(csv, "Shivansh_Motor_Winding_Data.csv");
     }
