@@ -312,24 +312,8 @@
         <div class="card-title">📋 Customer Hisab List</div>
         <button class="btn btn-green" onclick="exportBillsCSV()">📊 Customer Hisab Excel Download</button>
         
-        <div class="form-row">
-          <div class="form-group">
-            <input type="text" id="searchBill" onkeyup="renderBills()" placeholder="🔍 Naam ya mobile khojein...">
-          </div>
-          <div class="form-group">
-            <select id="filterMotorType" onchange="renderBills()">
-              <option value="ALL">Sabhi Motor Type</option>
-              <option value="Openwell Submersible">Openwell Submersible</option>
-              <option value="Borewell Submersible (V4 / V6)">Borewell Submersible (V4 / V6)</option>
-              <option value="Monoblock Pump">Monoblock Pump</option>
-              <option value="Ceiling Fan">Ceiling Fan</option>
-              <option value="Cooler / Table Fan">Cooler / Table Fan</option>
-              <option value="Atta Chakki / Induction Motor">Atta Chakki / Induction Motor</option>
-              <option value="Tullu Pump (0.5 HP)">Tullu Pump (0.5 HP)</option>
-              <option value="3-Phase Industrial Motor">3-Phase Industrial Motor</option>
-              <option value="House Wiring / Electrical">House Wiring / Electrical</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <input type="text" id="searchBill" onkeyup="renderBills()" placeholder="🔍 Naam, mobile ya motor type se khojein...">
         </div>
 
         <div id="billList"></div>
@@ -377,7 +361,7 @@
         <div class="form-row">
           <div class="form-group">
             <label>Phase Chunein</label>
-            <select id="winPhase">
+            <select id="winPhase" onchange="togglePhaseFields()">
               <option value="Single Phase (1-Phase)">Single Phase (1-Phase)</option>
               <option value="Three Phase (3-Phase)">Three Phase (3-Phase)</option>
             </select>
@@ -409,25 +393,42 @@
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label>Running SWG (Gauge)</label>
-            <input type="text" id="winRunSwg" placeholder="21 No.">
+        <!-- SINGLE PHASE FIELDS (Running, Starting, Capacitor) -->
+        <div id="singlePhaseFields">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Running SWG (Gauge)</label>
+              <input type="text" id="winRunSwg" placeholder="21 No.">
+            </div>
+            <div class="form-group">
+              <label>Starting SWG (Gauge)</label>
+              <input type="text" id="winStartSwg" placeholder="24 No.">
+            </div>
           </div>
-          <div class="form-group">
-            <label>Starting SWG (Gauge)</label>
-            <input type="text" id="winStartSwg" placeholder="24 No.">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Running Turns</label>
+              <input type="text" id="winRunTurns" placeholder="45-50-55">
+            </div>
+            <div class="form-group">
+              <label>Starting Turns</label>
+              <input type="text" id="winStartTurns" placeholder="60-70">
+            </div>
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label>Running Turns</label>
-            <input type="text" id="winRunTurns" placeholder="45-50-55">
-          </div>
-          <div class="form-group">
-            <label>Starting Turns</label>
-            <input type="text" id="winStartTurns" placeholder="60-70">
+        <!-- THREE PHASE FIELDS (Bina Running / Starting ke) -->
+        <div id="threePhaseFields" style="display:none;">
+          <div class="form-row">
+            <div class="form-group">
+              <label>SWG (Wire Gauge)</label>
+              <input type="text" id="win3PhaseSwg" placeholder="Jaise: 19+20 Double">
+            </div>
+            <div class="form-group">
+              <label>Coil Turns</label>
+              <input type="text" id="win3PhaseTurns" placeholder="Jaise: 32-34-36">
+            </div>
           </div>
         </div>
 
@@ -442,8 +443,8 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label>Capacitor / Extra Note</label>
+        <div class="form-group" id="capacitorNoteDiv">
+          <label id="noteLabel">Capacitor / Extra Note</label>
           <input type="text" id="winNote" placeholder="Jaise: 25 MFD, Connection 1-4">
         </div>
 
@@ -471,6 +472,15 @@
     function toggleCustom(selectId, divId) {
       const val = document.getElementById(selectId).value;
       document.getElementById(divId).style.display = (val === 'Other') ? 'block' : 'none';
+    }
+
+    function togglePhaseFields() {
+      const phase = document.getElementById('winPhase').value;
+      const isThreePhase = phase.includes('Three Phase');
+
+      document.getElementById('singlePhaseFields').style.display = isThreePhase ? 'none' : 'block';
+      document.getElementById('threePhaseFields').style.display = isThreePhase ? 'block' : 'none';
+      document.getElementById('capacitorNoteDiv').style.display = isThreePhase ? 'none' : 'block';
     }
 
     function switchTab(tab) {
@@ -533,7 +543,6 @@
     function renderBills() {
       const bills = JSON.parse(localStorage.getItem('shivansh_bills')) || [];
       const query = document.getElementById('searchBill').value.toLowerCase();
-      const selectedType = document.getElementById('filterMotorType').value;
       const list = document.getElementById('billList');
 
       let totalKaam = 0, totalJama = 0;
@@ -546,14 +555,12 @@
       document.getElementById('totalJama').innerText = '₹' + totalJama;
       document.getElementById('totalBaaki').innerText = '₹' + (totalKaam - totalJama);
 
-      const filtered = bills.filter(b => {
-        const matchesText = b.name.toLowerCase().includes(query) || 
-          b.mobile.includes(query) || 
-          (b.motorType && b.motorType.toLowerCase().includes(query)) ||
-          b.work.toLowerCase().includes(query);
-        const matchesType = (selectedType === 'ALL') || (b.motorType === selectedType);
-        return matchesText && matchesType;
-      });
+      const filtered = bills.filter(b => 
+        b.name.toLowerCase().includes(query) || 
+        b.mobile.includes(query) || 
+        (b.motorType && b.motorType.toLowerCase().includes(query)) ||
+        b.work.toLowerCase().includes(query)
+      );
 
       if (filtered.length === 0) {
         list.innerHTML = '<p style="color:#94a3b8; font-size:13px; margin-top:10px;">Koi record nahi mila.</p>';
@@ -623,16 +630,18 @@
       const model = document.getElementById('winModel').value.trim();
       const hp = document.getElementById('winHp').value.trim();
       const phase = document.getElementById('winPhase').value;
+      const isThreePhase = phase.includes('Three Phase');
       const rpm = document.getElementById('winRpm').value.trim();
       const connection = document.getElementById('winConnection').value;
       const grouping = document.getElementById('winGrouping').value;
-      const runSwg = document.getElementById('winRunSwg').value.trim();
-      const startSwg = document.getElementById('winStartSwg').value.trim();
-      const runTurns = document.getElementById('winRunTurns').value.trim();
-      const startTurns = document.getElementById('winStartTurns').value.trim();
+
+      const runSwg = isThreePhase ? document.getElementById('win3PhaseSwg').value.trim() : document.getElementById('winRunSwg').value.trim();
+      const startSwg = isThreePhase ? '' : document.getElementById('winStartSwg').value.trim();
+      const runTurns = isThreePhase ? document.getElementById('win3PhaseTurns').value.trim() : document.getElementById('winRunTurns').value.trim();
+      const startTurns = isThreePhase ? '' : document.getElementById('winStartTurns').value.trim();
       const pitch = document.getElementById('winPitch').value.trim();
       const weight = document.getElementById('winWeight').value.trim();
-      const note = document.getElementById('winNote').value.trim();
+      const note = isThreePhase ? '' : document.getElementById('winNote').value.trim();
 
       if (!model) {
         alert("Kripya Motor Naam / Model likhein!");
@@ -660,7 +669,7 @@
 
       localStorage.setItem('shivansh_windings', JSON.stringify(windings));
 
-      ['winCustomMotor', 'winModel', 'winHp', 'winRpm', 'winRunSwg', 'winStartSwg', 'winRunTurns', 'winStartTurns', 'winPitch', 'winWeight', 'winNote'].forEach(id => {
+      ['winCustomMotor', 'winModel', 'winHp', 'winRpm', 'winRunSwg', 'winStartSwg', 'winRunTurns', 'winStartTurns', 'win3PhaseSwg', 'win3PhaseTurns', 'winPitch', 'winWeight', 'winNote'].forEach(id => {
         document.getElementById(id).value = '';
       });
       document.getElementById('winMotorType').selectedIndex = 0;
@@ -687,28 +696,34 @@
         return;
       }
 
-      list.innerHTML = filtered.map(w => `
-        <div class="record-item" style="border-left-color: #f59e0b;">
-          <div class="record-header">
-            <strong>${w.model} ${w.hp ? '(' + w.hp + ')' : ''}</strong>
+      list.innerHTML = filtered.map(w => {
+        const is3P = w.phase && w.phase.includes('Three Phase');
+        return `
+          <div class="record-item" style="border-left-color: #f59e0b;">
+            <div class="record-header">
+              <strong>${w.model} ${w.hp ? '(' + w.hp + ')' : ''}</strong>
+            </div>
+            <div class="motor-col-box">
+              <span class="motor-col-label">Motor Type</span>
+              <span class="motor-col-val">⚡ ${w.motorType || 'Motor'}</span>
+            </div>
+            <div class="record-details">
+              <p><b>Phase:</b> ${w.phase} | <b>RPM:</b> ${w.rpm || '-'}</p>
+              <p><b>Conn:</b> ${w.connection || '-'} | <b>Group:</b> ${w.grouping || '-'}</p>
+              ${is3P 
+                ? `<p><b>SWG:</b> ${w.runSwg || '-'} | <b>Turns:</b> ${w.runTurns || '-'}</p>`
+                : `<p><b>Running:</b> SWG ${w.runSwg || '-'} | Turns: ${w.runTurns || '-'}</p>
+                   <p><b>Starting:</b> SWG ${w.startSwg || '-'} | Turns: ${w.startTurns || '-'}</p>`
+              }
+              <p><b>Pitch:</b> ${w.pitch || '-'} | <b>Weight:</b> ${w.weight || '-'}</p>
+              ${(!is3P && w.note) ? `<p><b>Capacitor/Note:</b> ${w.note}</p>` : ''}
+            </div>
+            <div class="record-actions">
+              <button class="btn-sm btn-del" onclick="deleteWinding(${w.id})">Delete</button>
+            </div>
           </div>
-          <div class="motor-col-box">
-            <span class="motor-col-label">Motor Type</span>
-            <span class="motor-col-val">⚡ ${w.motorType || 'Motor'}</span>
-          </div>
-          <div class="record-details">
-            <p><b>Phase:</b> ${w.phase} | <b>RPM:</b> ${w.rpm || '-'}</p>
-            <p><b>Conn:</b> ${w.connection || '-'} | <b>Group:</b> ${w.grouping || '-'}</p>
-            <p><b>Running:</b> SWG ${w.runSwg || '-'} | Turns: ${w.runTurns || '-'}</p>
-            <p><b>Starting:</b> SWG ${w.startSwg || '-'} | Turns: ${w.startTurns || '-'}</p>
-            <p><b>Pitch:</b> ${w.pitch || '-'} | <b>Weight:</b> ${w.weight || '-'}</p>
-            ${w.note ? `<p><b>Note:</b> ${w.note}</p>` : ''}
-          </div>
-          <div class="record-actions">
-            <button class="btn-sm btn-del" onclick="deleteWinding(${w.id})">Delete</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function deleteWinding(id) {
@@ -722,7 +737,7 @@
     function exportWindingCSV() {
       const windings = JSON.parse(localStorage.getItem('shivansh_windings')) || [];
       if (windings.length === 0) return alert("Download karne ke liye koi data nahi hai!");
-      let csv = "Motor Type,Model,HP,Phase,RPM,Connection Type,Grouping,Running SWG,Starting SWG,Running Turns,Starting Turns,Pitch/Slot,Wire Weight,Note\n";
+      let csv = "Motor Type,Model,HP,Phase,RPM,Connection Type,Grouping,Running/3P SWG,Starting SWG,Running/3P Turns,Starting Turns,Pitch/Slot,Wire Weight,Capacitor/Note\n";
       windings.forEach(w => {
         csv += `"${w.motorType || ''}","${w.model}","${w.hp}","${w.phase}","${w.rpm}","${w.connection || ''}","${w.grouping || ''}","${w.runSwg}","${w.startSwg}","${w.runTurns}","${w.startTurns}","${w.pitch}","${w.weight}","${w.note}"\n`;
       });
@@ -740,6 +755,7 @@
     window.onload = function() {
       renderBills();
       renderWinding();
+      togglePhaseFields();
     };
   </script>
 </body>
