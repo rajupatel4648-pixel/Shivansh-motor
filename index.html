@@ -155,15 +155,6 @@
       margin-bottom: 6px;
       gap: 6px;
     }
-    .badge {
-      background-color: #1e3a8a;
-      color: #93c5fd;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: bold;
-      white-space: nowrap;
-    }
     .motor-col-box {
       background-color: #1e293b;
       border: 1px solid #334155;
@@ -285,23 +276,17 @@
             <option value="Monoblock Pump">Monoblock Pump</option>
             <option value="Ceiling Fan">Ceiling Fan</option>
             <option value="Cooler / Table Fan">Cooler / Table Fan</option>
-            <option value="Exhaust Fan">Exhaust Fan</option>
             <option value="Atta Chakki / Induction Motor">Atta Chakki / Induction Motor</option>
             <option value="Tullu Pump (0.5 HP)">Tullu Pump (0.5 HP)</option>
             <option value="3-Phase Industrial Motor">3-Phase Industrial Motor</option>
-            <option value="Starter / Control Panel">Starter / Control Panel</option>
-            <option value="Madhani / Churner Motor">Madhani / Churner Motor</option>
-            <option value="Mixer Grinder">Mixer Grinder</option>
-            <option value="Inverter / Stabilizer">Inverter / Stabilizer</option>
-            <option value="Submersible Cable / Pipe">Submersible Cable / Pipe</option>
             <option value="House Wiring / Electrical">House Wiring / Electrical</option>
             <option value="Other">Other (Alag se likhein)</option>
           </select>
         </div>
 
         <div class="form-group" id="billCustomMotorDiv" style="display:none;">
-          <label>Motor / Item ka Naam Likhein *</label>
-          <input type="text" id="billCustomMotor" placeholder="Motor ya item ka naam likhein">
+          <label>Motor ka Naam Likhein *</label>
+          <input type="text" id="billCustomMotor" placeholder="Motor ka prakar likhein">
         </div>
 
         <div class="form-group">
@@ -339,15 +324,9 @@
               <option value="Monoblock Pump">Monoblock Pump</option>
               <option value="Ceiling Fan">Ceiling Fan</option>
               <option value="Cooler / Table Fan">Cooler / Table Fan</option>
-              <option value="Exhaust Fan">Exhaust Fan</option>
               <option value="Atta Chakki / Induction Motor">Atta Chakki / Induction Motor</option>
               <option value="Tullu Pump (0.5 HP)">Tullu Pump (0.5 HP)</option>
               <option value="3-Phase Industrial Motor">3-Phase Industrial Motor</option>
-              <option value="Starter / Control Panel">Starter / Control Panel</option>
-              <option value="Madhani / Churner Motor">Madhani / Churner Motor</option>
-              <option value="Mixer Grinder">Mixer Grinder</option>
-              <option value="Inverter / Stabilizer">Inverter / Stabilizer</option>
-              <option value="Submersible Cable / Pipe">Submersible Cable / Pipe</option>
               <option value="House Wiring / Electrical">House Wiring / Electrical</option>
             </select>
           </div>
@@ -362,19 +341,19 @@
       <div class="card">
         <div class="card-title">⚙️ Naya Winding Data Save Karein</div>
 
+        <!-- MOTOR TYPE COLUMN / SELECTION -->
         <div class="form-group">
-          <label>Motor Type Chunein *</label>
+          <label>Motor Type (Prakar Chunein) *</label>
           <select id="winMotorType" onchange="toggleCustom('winMotorType', 'winCustomMotorDiv')">
             <option value="Openwell Submersible">Openwell Submersible</option>
             <option value="Borewell Submersible (V4 / V6)">Borewell Submersible (V4 / V6)</option>
             <option value="Monoblock Pump">Monoblock Pump</option>
             <option value="Ceiling Fan">Ceiling Fan</option>
             <option value="Cooler / Table Fan">Cooler / Table Fan</option>
-            <option value="Exhaust Fan">Exhaust Fan</option>
             <option value="Atta Chakki / Induction Motor">Atta Chakki / Induction Motor</option>
             <option value="Tullu Pump (0.5 HP)">Tullu Pump (0.5 HP)</option>
             <option value="3-Phase Industrial Motor">3-Phase Industrial Motor</option>
-            <option value="Madhani / Churner Motor">Madhani / Churner Motor</option>
+            <option value="House Wiring / Electrical">House Wiring / Electrical</option>
             <option value="Other">Other (Alag se likhein)</option>
           </select>
         </div>
@@ -448,4 +427,320 @@
           </div>
           <div class="form-group">
             <label>Starting Turns</label>
-            <input type="text"
+            <input type="text" id="winStartTurns" placeholder="60-70">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Pitch / Slot</label>
+            <input type="text" id="winPitch" placeholder="1-6, 1-8, 1-10 (24 Slot)">
+          </div>
+          <div class="form-group">
+            <label>Total Wire Weight</label>
+            <input type="text" id="winWeight" placeholder="1.250 kg">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Capacitor / Extra Note</label>
+          <input type="text" id="winNote" placeholder="Jaise: 25 MFD, Connection 1-4">
+        </div>
+
+        <button class="btn btn-blue" onclick="saveWinding()">💾 Winding Data Save Karein</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📖 Saved Winding Data Book</div>
+        <button class="btn btn-green" onclick="exportWindingCSV()">📊 Winding Data Excel Download</button>
+        <div class="form-group">
+          <input type="text" id="searchWinding" onkeyup="renderWinding()" placeholder="🔍 Model, HP, Connection ya Motor Type se khojein...">
+        </div>
+        <div id="windingList"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="navBilling" onclick="switchTab('billing')">💸 Customer Billing</button>
+    <button class="nav-btn" id="navWinding" onclick="switchTab('winding')">⚙️ Winding Data</button>
+  </div>
+
+  <script>
+    function toggleCustom(selectId, divId) {
+      const val = document.getElementById(selectId).value;
+      document.getElementById(divId).style.display = (val === 'Other') ? 'block' : 'none';
+    }
+
+    function switchTab(tab) {
+      document.getElementById('billingTab').classList.remove('active');
+      document.getElementById('windingTab').classList.remove('active');
+      document.getElementById('navBilling').classList.remove('active');
+      document.getElementById('navWinding').classList.remove('active');
+
+      if (tab === 'billing') {
+        document.getElementById('billingTab').classList.add('active');
+        document.getElementById('navBilling').classList.add('active');
+      } else {
+        document.getElementById('windingTab').classList.add('active');
+        document.getElementById('navWinding').classList.add('active');
+      }
+    }
+
+    function saveBill() {
+      const mobile = document.getElementById('billMobile').value.trim();
+      const name = document.getElementById('billName').value.trim();
+      let motorType = document.getElementById('billMotorType').value;
+      if (motorType === 'Other') {
+        motorType = document.getElementById('billCustomMotor').value.trim() || 'Other';
+      }
+      const work = document.getElementById('billWork').value.trim();
+      const amount = parseFloat(document.getElementById('billAmount').value) || 0;
+      const paid = parseFloat(document.getElementById('billPaid').value) || 0;
+
+      if (!name || !work || amount <= 0) {
+        alert("Kripya Customer Naam, Kaam ka Vivaran aur Bill Amount sahi se bharein!");
+        return;
+      }
+
+      const bills = JSON.parse(localStorage.getItem('shivansh_bills')) || [];
+      bills.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString('en-IN'),
+        mobile,
+        name,
+        motorType,
+        work,
+        amount,
+        paid
+      });
+
+      localStorage.setItem('shivansh_bills', JSON.stringify(bills));
+      
+      document.getElementById('billMobile').value = '';
+      document.getElementById('billName').value = '';
+      document.getElementById('billCustomMotor').value = '';
+      document.getElementById('billWork').value = '';
+      document.getElementById('billAmount').value = '';
+      document.getElementById('billPaid').value = '';
+      document.getElementById('billMotorType').selectedIndex = 0;
+      document.getElementById('billCustomMotorDiv').style.display = 'none';
+
+      renderBills();
+    }
+
+    function renderBills() {
+      const bills = JSON.parse(localStorage.getItem('shivansh_bills')) || [];
+      const query = document.getElementById('searchBill').value.toLowerCase();
+      const selectedType = document.getElementById('filterMotorType').value;
+      const list = document.getElementById('billList');
+
+      let totalKaam = 0, totalJama = 0;
+      bills.forEach(b => {
+        totalKaam += b.amount;
+        totalJama += b.paid;
+      });
+
+      document.getElementById('totalKaam').innerText = '₹' + totalKaam;
+      document.getElementById('totalJama').innerText = '₹' + totalJama;
+      document.getElementById('totalBaaki').innerText = '₹' + (totalKaam - totalJama);
+
+      const filtered = bills.filter(b => {
+        const matchesText = b.name.toLowerCase().includes(query) || 
+          b.mobile.includes(query) || 
+          (b.motorType && b.motorType.toLowerCase().includes(query)) ||
+          b.work.toLowerCase().includes(query);
+        const matchesType = (selectedType === 'ALL') || (b.motorType === selectedType);
+        return matchesText && matchesType;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<p style="color:#94a3b8; font-size:13px; margin-top:10px;">Koi record nahi mila.</p>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(b => {
+        const due = b.amount - b.paid;
+        return `
+          <div class="record-item">
+            <div class="record-header">
+              <strong>${b.name} ${b.mobile ? '(' + b.mobile + ')' : ''}</strong>
+              <span style="color:#94a3b8; font-size:11px;">${b.date}</span>
+            </div>
+            <div class="motor-col-box">
+              <span class="motor-col-label">Motor Type</span>
+              <span class="motor-col-val">⚡ ${b.motorType || 'Motor'}</span>
+            </div>
+            <div class="record-details">
+              <p><b>Kaam:</b> ${b.work}</p>
+              <p><b>Total:</b> ₹${b.amount} | <span class="text-green"><b>Jama:</b> ₹${b.paid}</span> | <span class="text-red"><b>Baaki:</b> ₹${due}</span></p>
+            </div>
+            <div class="record-actions">
+              ${due > 0 ? `<button class="btn-sm btn-pay" onclick="addPayment(${b.id})">+ Jama Karein</button>` : ''}
+              <button class="btn-sm btn-del" onclick="deleteBill(${b.id})">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addPayment(id) {
+      const amt = parseFloat(prompt("Kitna paisa jama hua? (₹)"));
+      if (!amt || amt <= 0) return;
+      const bills = JSON.parse(localStorage.getItem('shivansh_bills')) || [];
+      const idx = bills.findIndex(b => b.id === id);
+      if (idx > -1) {
+        bills[idx].paid += amt;
+        localStorage.setItem('shivansh_bills', JSON.stringify(bills));
+        renderBills();
+      }
+    }
+
+    function deleteBill(id) {
+      if (!confirm("Kya aap is record ko delete karna chahte hain?")) return;
+      let bills = JSON.parse(localStorage.getItem('shivansh_bills')) || [];
+      bills = bills.filter(b => b.id !== id);
+      localStorage.setItem('shivansh_bills', JSON.stringify(bills));
+      renderBills();
+    }
+
+    function exportBillsCSV() {
+      const bills = JSON.parse(localStorage.getItem('shivansh_bills')) || [];
+      if (bills.length === 0) return alert("Download karne ke liye koi data nahi hai!");
+      let csv = "Date,Customer Name,Mobile,Motor Type,Work Details,Total Bill,Paid,Due\n";
+      bills.forEach(b => {
+        csv += `"${b.date}","${b.name}","${b.mobile}","${b.motorType || ''}","${b.work}",${b.amount},${b.paid},${b.amount - b.paid}\n`;
+      });
+      downloadFile(csv, "Shivansh_Motor_Customer_Hisab.csv");
+    }
+
+    function saveWinding() {
+      let motorType = document.getElementById('winMotorType').value;
+      if (motorType === 'Other') {
+        motorType = document.getElementById('winCustomMotor').value.trim() || 'Other';
+      }
+      const model = document.getElementById('winModel').value.trim();
+      const hp = document.getElementById('winHp').value.trim();
+      const phase = document.getElementById('winPhase').value;
+      const rpm = document.getElementById('winRpm').value.trim();
+      const connection = document.getElementById('winConnection').value;
+      const grouping = document.getElementById('winGrouping').value;
+      const runSwg = document.getElementById('winRunSwg').value.trim();
+      const startSwg = document.getElementById('winStartSwg').value.trim();
+      const runTurns = document.getElementById('winRunTurns').value.trim();
+      const startTurns = document.getElementById('winStartTurns').value.trim();
+      const pitch = document.getElementById('winPitch').value.trim();
+      const weight = document.getElementById('winWeight').value.trim();
+      const note = document.getElementById('winNote').value.trim();
+
+      if (!model) {
+        alert("Kripya Motor Naam / Model likhein!");
+        return;
+      }
+
+      const windings = JSON.parse(localStorage.getItem('shivansh_windings')) || [];
+      windings.unshift({
+        id: Date.now(),
+        motorType,
+        model,
+        hp,
+        phase,
+        rpm,
+        connection,
+        grouping,
+        runSwg,
+        startSwg,
+        runTurns,
+        startTurns,
+        pitch,
+        weight,
+        note
+      });
+
+      localStorage.setItem('shivansh_windings', JSON.stringify(windings));
+
+      ['winCustomMotor', 'winModel', 'winHp', 'winRpm', 'winRunSwg', 'winStartSwg', 'winRunTurns', 'winStartTurns', 'winPitch', 'winWeight', 'winNote'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('winMotorType').selectedIndex = 0;
+      document.getElementById('winCustomMotorDiv').style.display = 'none';
+
+      renderWinding();
+    }
+
+    function renderWinding() {
+      const windings = JSON.parse(localStorage.getItem('shivansh_windings')) || [];
+      const query = document.getElementById('searchWinding').value.toLowerCase();
+      const list = document.getElementById('windingList');
+
+      const filtered = windings.filter(w => 
+        w.model.toLowerCase().includes(query) || 
+        (w.motorType && w.motorType.toLowerCase().includes(query)) ||
+        (w.connection && w.connection.toLowerCase().includes(query)) ||
+        (w.grouping && w.grouping.toLowerCase().includes(query)) ||
+        w.hp.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<p style="color:#94a3b8; font-size:13px; margin-top:10px;">Koi winding data nahi mila.</p>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(w => `
+        <div class="record-item" style="border-left-color: #f59e0b;">
+          <div class="record-header">
+            <strong>${w.model} ${w.hp ? '(' + w.hp + ')' : ''}</strong>
+          </div>
+          <div class="motor-col-box">
+            <span class="motor-col-label">Motor Type</span>
+            <span class="motor-col-val">⚡ ${w.motorType || 'Motor'}</span>
+          </div>
+          <div class="record-details">
+            <p><b>Phase:</b> ${w.phase} | <b>RPM:</b> ${w.rpm || '-'}</p>
+            <p><b>Conn:</b> ${w.connection || '-'} | <b>Group:</b> ${w.grouping || '-'}</p>
+            <p><b>Running:</b> SWG ${w.runSwg || '-'} | Turns: ${w.runTurns || '-'}</p>
+            <p><b>Starting:</b> SWG ${w.startSwg || '-'} | Turns: ${w.startTurns || '-'}</p>
+            <p><b>Pitch:</b> ${w.pitch || '-'} | <b>Weight:</b> ${w.weight || '-'}</p>
+            ${w.note ? `<p><b>Note:</b> ${w.note}</p>` : ''}
+          </div>
+          <div class="record-actions">
+            <button class="btn-sm btn-del" onclick="deleteWinding(${w.id})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteWinding(id) {
+      if (!confirm("Kya aap is winding data ko delete karna chahte hain?")) return;
+      let windings = JSON.parse(localStorage.getItem('shivansh_windings')) || [];
+      windings = windings.filter(w => w.id !== id);
+      localStorage.setItem('shivansh_windings', JSON.stringify(windings));
+      renderWinding();
+    }
+
+    function exportWindingCSV() {
+      const windings = JSON.parse(localStorage.getItem('shivansh_windings')) || [];
+      if (windings.length === 0) return alert("Download karne ke liye koi data nahi hai!");
+      let csv = "Motor Type,Model,HP,Phase,RPM,Connection Type,Grouping,Running SWG,Starting SWG,Running Turns,Starting Turns,Pitch/Slot,Wire Weight,Note\n";
+      windings.forEach(w => {
+        csv += `"${w.motorType || ''}","${w.model}","${w.hp}","${w.phase}","${w.rpm}","${w.connection || ''}","${w.grouping || ''}","${w.runSwg}","${w.startSwg}","${w.runTurns}","${w.startTurns}","${w.pitch}","${w.weight}","${w.note}"\n`;
+      });
+      downloadFile(csv, "Shivansh_Motor_Winding_Data.csv");
+    }
+
+    function downloadFile(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+    }
+
+    window.onload = function() {
+      renderBills();
+      renderWinding();
+    };
+  </script>
+</body>
+</html>
