@@ -116,6 +116,28 @@
     input:focus, select:focus {
       border-color: #3b82f6;
     }
+    .hisab-preview-box {
+      background-color: #0f172a;
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .hisab-preview-box .hisab-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      color: #cbd5e1;
+    }
+    .hisab-preview-box .hisab-total {
+      border-top: 1px dashed #334155;
+      margin-top: 5px;
+      padding-top: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      color: #fbbf24;
+    }
     .btn {
       width: 100%;
       padding: 12px;
@@ -184,6 +206,7 @@
     .record-actions {
       margin-top: 8px;
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
     }
     .btn-sm {
@@ -194,6 +217,7 @@
       cursor: pointer;
       font-weight: 600;
     }
+    .btn-wa { background-color: #25D366; color: #052e16; }
     .btn-pay { background-color: #059669; color: white; }
     .btn-del { background-color: #dc2626; color: white; }
     .bottom-nav {
@@ -259,12 +283,20 @@
         <div class="form-row">
           <div class="form-group">
             <label>Mobile Number (Hisab Check)</label>
-            <input type="tel" id="billMobile" placeholder="9876543210">
+            <input type="tel" id="billMobile" oninput="checkCustomerByMobile()" placeholder="9876543210">
           </div>
           <div class="form-group">
             <label>Customer Naam *</label>
             <input type="text" id="billName" placeholder="Jaise: Ramesh Kumar">
           </div>
+        </div>
+
+        <!-- PURANA HISAB BOX (Mobile dalte hi dikhega) -->
+        <div id="oldCustomerBox" class="hisab-preview-box" style="display:none; border-color:#3b82f6;">
+          <div style="color:#93c5fd; font-weight:bold; margin-bottom:4px;">👤 Purana Customer Hisab Mila:</div>
+          <div class="hisab-row"><span>Purana Total Kaam:</span> <strong id="prevTotalKaam">₹0</strong></div>
+          <div class="hisab-row"><span>Purana Jama:</span> <strong class="text-green" id="prevTotalJama">₹0</strong></div>
+          <div class="hisab-row"><span>Purana Bakaya (Due):</span> <strong class="text-red" id="prevTotalBaaki">₹0</strong></div>
         </div>
 
         <!-- MOTOR TYPE COLUMN / SELECTION -->
@@ -297,12 +329,21 @@
         <div class="form-row">
           <div class="form-group">
             <label>Naya Bill (₹) *</label>
-            <input type="number" id="billAmount" placeholder="1500">
+            <input type="number" id="billAmount" oninput="calculateLiveTotal()" placeholder="1500">
           </div>
           <div class="form-group">
             <label>Abhi Jama / Advance (₹)</label>
-            <input type="number" id="billPaid" placeholder="500">
+            <input type="number" id="billPaid" oninput="calculateLiveTotal()" placeholder="500">
           </div>
+        </div>
+
+        <!-- LIVE JOD-GHATA BOX (Naya Total + Purana Bakaya = Kul Total) -->
+        <div id="liveCalcBox" class="hisab-preview-box" style="display:none;">
+          <div class="hisab-row"><span>Purana Bakaya:</span> <span id="calcOldDue">₹0</span></div>
+          <div class="hisab-row"><span>+ Naya Bill:</span> <span id="calcNewBill">₹0</span></div>
+          <div class="hisab-row hisab-total"><span>Kul Total (Purana + Naya):</span> <span id="calcGrandTotal">₹0</span></div>
+          <div class="hisab-row"><span>- Abhi Jama / Advance:</span> <span class="text-green" id="calcPaidNow">₹0</span></div>
+          <div class="hisab-row hisab-total" style="color:#ef4444;"><span>Ab Kul Bakaya (Final Due):</span> <span id="calcNetDue">₹0</span></div>
         </div>
 
         <button class="btn btn-blue" onclick="saveBill()">💾 Bill Save Karein</button>
@@ -469,6 +510,8 @@
   </div>
 
   <script>
+    let currentPrevDue = 0;
+
     function toggleCustom(selectId, divId) {
       const val = document.getElementById(selectId).value;
       document.getElementById(divId).style.display = (val === 'Other') ? 'block' : 'none';
@@ -495,6 +538,60 @@
       } else {
         document.getElementById('windingTab').classList.add('active');
         document.getElementById('navWinding').classList.add('active');
+      }
+    }
+
+    function checkCustomerByMobile() {
+      const mobile = document.getElementById('billMobile').value.trim();
+      const bills = JSON.parse(localStorage.getItem('shivansh_bills')) || [];
+      const oldBox = document.getElementById('oldCustomerBox');
+
+      if (mobile.length < 4) {
+        oldBox.style.display = 'none';
+        currentPrevDue = 0;
+        calculateLiveTotal();
+        return;
+      }
+
+      const matched = bills.filter(b => b.mobile && b.mobile === mobile);
+      if (matched.length > 0) {
+        document.getElementById('billName').value = matched[0].name;
+
+        let pKaam = 0, pJama = 0;
+        matched.forEach(b => {
+          pKaam += b.amount;
+          pJama += b.paid;
+        });
+        currentPrevDue = pKaam - pJama;
+
+        document.getElementById('prevTotalKaam').innerText = '₹' + pKaam;
+        document.getElementById('prevTotalJama').innerText = '₹' + pJama;
+        document.getElementById('prevTotalBaaki').innerText = '₹' + currentPrevDue;
+        oldBox.style.display = 'block';
+      } else {
+        oldBox.style.display = 'none';
+        currentPrevDue = 0;
+      }
+      calculateLiveTotal();
+    }
+
+    function calculateLiveTotal() {
+      const newBill = parseFloat(document.getElementById('billAmount').value) || 0;
+      const paidNow = parseFloat(document.getElementById('billPaid').value) || 0;
+      const calcBox = document.getElementById('liveCalcBox');
+
+      if (newBill > 0 || paidNow > 0 || currentPrevDue !== 0) {
+        const grandTotal = currentPrevDue + newBill;
+        const netDue = grandTotal - paidNow;
+
+        document.getElementById('calcOldDue').innerText = '₹' + currentPrevDue;
+        document.getElementById('calcNewBill').innerText = '₹' + newBill;
+        document.getElementById('calcGrandTotal').innerText = '₹' + grandTotal;
+        document.getElementById('calcPaidNow').innerText = '₹' + paidNow;
+        document.getElementById('calcNetDue').innerText = '₹' + netDue;
+        calcBox.style.display = 'block';
+      } else {
+        calcBox.style.display = 'none';
       }
     }
 
@@ -536,8 +633,60 @@
       document.getElementById('billPaid').value = '';
       document.getElementById('billMotorType').selectedIndex = 0;
       document.getElementById('billCustomMotorDiv').style.display = 'none';
+      document.getElementById('oldCustomerBox').style.display = 'none';
+      document.getElementById('liveCalcBox').style.display = 'none';
+      currentPrevDue = 0;
 
       renderBills();
+    }
+
+    function sendBillWhatsApp(id) {
+      const bills = JSON.parse(localStorage.getItem('shivansh_bills')) || [];
+      const b = bills.find(item => item.id === id);
+      if (!b) return;
+
+      let totalCustomerBill = b.amount;
+      let totalCustomerPaid = b.paid;
+      if (b.mobile) {
+        const allCustomerBills = bills.filter(item => item.mobile === b.mobile);
+        totalCustomerBill = allCustomerBills.reduce((sum, item) => sum + item.amount, 0);
+        totalCustomerPaid = allCustomerBills.reduce((sum, item) => sum + item.paid, 0);
+      }
+      const totalNetDue = totalCustomerBill - totalCustomerPaid;
+      const thisBillDue = b.amount - b.paid;
+
+      let msg = `⚡ *SHIVANSH MOTOR* ⚡\n`;
+      msg += `Pasid, Sarangarh (C.G.)\n`;
+      msg += `Mo: 7879609480 | WA: 7024300556\n`;
+      msg += `--------------------------------\n`;
+      msg += `📅 *Date:* ${b.date}\n`;
+      msg += `👤 *Customer:* ${b.name}\n`;
+      if (b.mobile) msg += `📞 *Mobile:* ${b.mobile}\n`;
+      msg += `⚙️ *Motor Type:* ${b.motorType || 'Motor'}\n`;
+      msg += `🔧 *Kaam:* ${b.work}\n`;
+      msg += `--------------------------------\n`;
+      msg += `💰 *Naya Bill:* ₹${b.amount}\n`;
+      msg += `✅ *Jama / Advance:* ₹${b.paid}\n`;
+      msg += `❗ *Is Bill ka Baaki:* ₹${thisBillDue}\n`;
+      if (b.mobile) {
+        msg += `--------------------------------\n`;
+        msg += `📊 *Kul Total Kaam:* ₹${totalCustomerBill}\n`;
+        msg += `💵 *Kul Jama:* ₹${totalCustomerPaid}\n`;
+        msg += `🔴 *Ab Kul Bakaya (Kul Total Due): ₹${totalNetDue}*\n`;
+      }
+      msg += `--------------------------------\n`;
+      msg += `Dhanyawad! 🙏`;
+
+      let phone = b.mobile ? b.mobile.replace(/\D/g, '') : '';
+      if (phone.length === 10) {
+        phone = '91' + phone;
+      }
+
+      const waUrl = phone 
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      
+      window.open(waUrl, '_blank');
     }
 
     function renderBills() {
@@ -569,6 +718,15 @@
 
       list.innerHTML = filtered.map(b => {
         const due = b.amount - b.paid;
+        let kulBakayaText = '';
+        if (b.mobile) {
+          const sameCust = bills.filter(item => item.mobile === b.mobile);
+          if (sameCust.length > 1) {
+            const kulDue = sameCust.reduce((s, x) => s + (x.amount - x.paid), 0);
+            kulBakayaText = ` | <span class="text-yellow"><b>Kul Bakaya:</b> ₹${kulDue}</span>`;
+          }
+        }
+
         return `
           <div class="record-item">
             <div class="record-header">
@@ -581,9 +739,10 @@
             </div>
             <div class="record-details">
               <p><b>Kaam:</b> ${b.work}</p>
-              <p><b>Total:</b> ₹${b.amount} | <span class="text-green"><b>Jama:</b> ₹${b.paid}</span> | <span class="text-red"><b>Baaki:</b> ₹${due}</span></p>
+              <p><b>Total:</b> ₹${b.amount} | <span class="text-green"><b>Jama:</b> ₹${b.paid}</span> | <span class="text-red"><b>Baaki:</b> ₹${due}</span>${kulBakayaText}</p>
             </div>
             <div class="record-actions">
+              <button class="btn-sm btn-wa" onclick="sendBillWhatsApp(${b.id})">💬 WhatsApp</button>
               ${due > 0 ? `<button class="btn-sm btn-pay" onclick="addPayment(${b.id})">+ Jama Karein</button>` : ''}
               <button class="btn-sm btn-del" onclick="deleteBill(${b.id})">Delete</button>
             </div>
