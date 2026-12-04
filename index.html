@@ -16,7 +16,6 @@
       color: #f8fafc;
       padding-bottom: 75px;
     }
-    /* Header */
     .header {
       background: linear-gradient(135deg, #1e293b, #0f172a);
       padding: 15px;
@@ -40,14 +39,11 @@
       font-weight: 600;
       margin-top: 5px;
     }
-
     .container {
       max-width: 600px;
       margin: auto;
       padding: 12px;
     }
-
-    /* Summary Cards */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -73,8 +69,6 @@
     .text-yellow { color: #f59e0b; }
     .text-green { color: #10b981; }
     .text-red { color: #ef4444; }
-
-    /* Cards */
     .card {
       background-color: #162032;
       border: 1px solid #283548;
@@ -91,8 +85,6 @@
       align-items: center;
       gap: 8px;
     }
-
-    /* Form Grid */
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -124,8 +116,6 @@
     input:focus, select:focus {
       border-color: #3b82f6;
     }
-
-    /* Buttons */
     .btn {
       width: 100%;
       padding: 12px;
@@ -149,8 +139,6 @@
       color: #064e3b;
       margin-bottom: 12px;
     }
-
-    /* List Items */
     .record-item {
       background-color: #0f172a;
       border: 1px solid #334155;
@@ -194,8 +182,6 @@
     }
     .btn-pay { background-color: #059669; color: white; }
     .btn-del { background-color: #dc2626; color: white; }
-
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -222,14 +208,12 @@
       border-top: 3px solid #f59e0b;
       background-color: #1e293b;
     }
-
     .tab-content { display: none; }
     .tab-content.active { display: block; }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
   <div class="header">
     <h1>⚡ SHIVANSH MOTOR</h1>
     <p>Motor Winding Data & Customer Billing • Pasid, Sarangarh (C.G.)</p>
@@ -240,8 +224,6 @@
 
     <!-- ==================== TAB 1: CUSTOMER BILLING ==================== -->
     <div id="billingTab" class="tab-content active">
-      
-      <!-- Summary -->
       <div class="summary-grid">
         <div class="summary-box">
           <span>Total Kaam</span>
@@ -257,7 +239,6 @@
         </div>
       </div>
 
-      <!-- Entry Form -->
       <div class="card">
         <div class="card-title">➕ Naya Bill / Customer Entry</div>
         
@@ -272,10 +253,9 @@
           </div>
         </div>
 
-        <!-- Naya Motor Type Dropdown -->
         <div class="form-group">
           <label>Motor Type Chunein *</label>
-          <select id="billMotorType">
+          <select id="billMotorType" onchange="toggleCustom('billMotorType', 'billCustomMotorDiv')">
             <option value="Openwell Submersible">Openwell Submersible</option>
             <option value="Borewell Submersible (V4/V6)">Borewell Submersible (V4 / V6)</option>
             <option value="Monoblock Pump">Monoblock Pump</option>
@@ -284,8 +264,14 @@
             <option value="Atta Chakki / Induction Motor">Atta Chakki / Induction Motor</option>
             <option value="Tullu Pump (0.5 HP)">Tullu Pump (0.5 HP)</option>
             <option value="3-Phase Industrial Motor">3-Phase Industrial Motor</option>
-            <option value="Other / House Wiring">Other / House Wiring</option>
+            <option value="House Wiring / Electrical">House Wiring / Electrical</option>
+            <option value="Other">Other (Alag se likhein)</option>
           </select>
+        </div>
+
+        <div class="form-group" id="billCustomMotorDiv" style="display:none;">
+          <label>Motor ka Naam Likhein *</label>
+          <input type="text" id="billCustomMotor" placeholder="Motor ka prakar likhein">
         </div>
 
         <div class="form-group">
@@ -307,7 +293,6 @@
         <button class="btn btn-blue" onclick="saveBill()">💾 Bill Save Karein</button>
       </div>
 
-      <!-- Customer Hisab List -->
       <div class="card">
         <div class="card-title">📋 Customer Hisab List</div>
         <button class="btn btn-green" onclick="exportBillsCSV()">📊 Customer Hisab Excel Download</button>
@@ -316,19 +301,16 @@
         </div>
         <div id="billList"></div>
       </div>
-
     </div>
 
     <!-- ==================== TAB 2: WINDING DATA ==================== -->
     <div id="windingTab" class="tab-content">
-      
       <div class="card">
         <div class="card-title">⚙️ Naya Winding Data Save Karein</div>
 
-        <!-- Naya Motor Type Dropdown -->
         <div class="form-group">
           <label>Motor Type Chunein *</label>
-          <select id="winMotorType">
+          <select id="winMotorType" onchange="toggleCustom('winMotorType', 'winCustomMotorDiv')">
             <option value="Openwell Submersible">Openwell Submersible</option>
             <option value="Borewell Submersible (V4/V6)">Borewell Submersible (V4 / V6)</option>
             <option value="Monoblock Pump">Monoblock Pump</option>
@@ -337,8 +319,13 @@
             <option value="Atta Chakki / Induction Motor">Atta Chakki / Induction Motor</option>
             <option value="Tullu Pump (0.5 HP)">Tullu Pump (0.5 HP)</option>
             <option value="3-Phase Industrial Motor">3-Phase Industrial Motor</option>
-            <option value="Other Motor">Other Motor</option>
+            <option value="Other">Other (Alag se likhein)</option>
           </select>
+        </div>
+
+        <div class="form-group" id="winCustomMotorDiv" style="display:none;">
+          <label>Motor ka Naam Likhein *</label>
+          <input type="text" id="winCustomMotor" placeholder="Motor ka prakar likhein">
         </div>
 
         <div class="form-row">
@@ -407,7 +394,6 @@
         <button class="btn btn-blue" onclick="saveWinding()">💾 Winding Data Save Karein</button>
       </div>
 
-      <!-- Saved Winding Data Book -->
       <div class="card">
         <div class="card-title">📖 Saved Winding Data Book</div>
         <button class="btn btn-green" onclick="exportWindingCSV()">📊 Winding Data Excel Download</button>
@@ -416,19 +402,21 @@
         </div>
         <div id="windingList"></div>
       </div>
-
     </div>
 
   </div>
 
-  <!-- Bottom Navigation -->
   <div class="bottom-nav">
     <button class="nav-btn active" id="navBilling" onclick="switchTab('billing')">💸 Customer Billing</button>
     <button class="nav-btn" id="navWinding" onclick="switchTab('winding')">⚙️ Winding Data</button>
   </div>
 
   <script>
-    // Tab Switching
+    function toggleCustom(selectId, divId) {
+      const val = document.getElementById(selectId).value;
+      document.getElementById(divId).style.display = (val === 'Other') ? 'block' : 'none';
+    }
+
     function switchTab(tab) {
       document.getElementById('billingTab').classList.remove('active');
       document.getElementById('windingTab').classList.remove('active');
@@ -444,11 +432,13 @@
       }
     }
 
-    // ==================== BILLING LOGIC ====================
     function saveBill() {
       const mobile = document.getElementById('billMobile').value.trim();
       const name = document.getElementById('billName').value.trim();
-      const motorType = document.getElementById('billMotorType').value;
+      let motorType = document.getElementById('billMotorType').value;
+      if (motorType === 'Other') {
+        motorType = document.getElementById('billCustomMotor').value.trim() || 'Other';
+      }
       const work = document.getElementById('billWork').value.trim();
       const amount = parseFloat(document.getElementById('billAmount').value) || 0;
       const paid = parseFloat(document.getElementById('billPaid').value) || 0;
@@ -472,9 +462,9 @@
 
       localStorage.setItem('shivansh_bills', JSON.stringify(bills));
       
-      // Clear inputs
       document.getElementById('billMobile').value = '';
       document.getElementById('billName').value = '';
+      document.getElementById('billCustomMotor').value = '';
       document.getElementById('billWork').value = '';
       document.getElementById('billAmount').value = '';
       document.getElementById('billPaid').value = '';
@@ -560,9 +550,11 @@
       downloadFile(csv, "Shivansh_Motor_Customer_Hisab.csv");
     }
 
-    // ==================== WINDING DATA LOGIC ====================
     function saveWinding() {
-      const motorType = document.getElementById('winMotorType').value;
+      let motorType = document.getElementById('winMotorType').value;
+      if (motorType === 'Other') {
+        motorType = document.getElementById('winCustomMotor').value.trim() || 'Other';
+      }
       const model = document.getElementById('winModel').value.trim();
       const hp = document.getElementById('winHp').value.trim();
       const phase = document.getElementById('winPhase').value;
@@ -599,8 +591,7 @@
 
       localStorage.setItem('shivansh_windings', JSON.stringify(windings));
 
-      // Clear inputs
-      ['winModel', 'winHp', 'winRpm', 'winRunSwg', 'winStartSwg', 'winRunTurns', 'winStartTurns', 'winPitch', 'winWeight', 'winNote'].forEach(id => {
+      ['winCustomMotor', 'winModel', 'winHp', 'winRpm', 'winRunSwg', 'winStartSwg', 'winRunTurns', 'winStartTurns', 'winPitch', 'winWeight', 'winNote'].forEach(id => {
         document.getElementById(id).value = '';
       });
 
@@ -669,7 +660,6 @@
       link.click();
     }
 
-    // Initial Load
     window.onload = function() {
       renderBills();
       renderWinding();
