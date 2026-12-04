@@ -388,6 +388,21 @@
           <input type="text" id="winCustomMotor" placeholder="Motor ka prakar likhein">
         </div>
 
+        <!-- MOTOR SLOTS SELECTION (Naya Feature) -->
+        <div class="form-group">
+          <label>Motor Slots (स्लॉट) *</label>
+          <select id="winSlot" onchange="toggleCustom('winSlot', 'winCustomSlotDiv')">
+            <option value="24 Slot" selected>24 Slot</option>
+            <option value="36 Slot">36 Slot</option>
+            <option value="Other">Other (Alag se likhein)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="winCustomSlotDiv" style="display:none;">
+          <label>Slot Number Likhein *</label>
+          <input type="number" id="winCustomSlot" placeholder="Jaise: 12, 16, 18, 48">
+        </div>
+
         <div class="form-row">
           <div class="form-group">
             <label>Motor Naam / Model *</label>
@@ -496,7 +511,7 @@
         <div class="card-title">📖 Saved Winding Data Book</div>
         <button class="btn btn-green" onclick="exportWindingCSV()">📊 Winding Data Excel Download</button>
         <div class="form-group">
-          <input type="text" id="searchWinding" onkeyup="renderWinding()" placeholder="🔍 Model, HP, Connection ya Motor Type se khojein...">
+          <input type="text" id="searchWinding" onkeyup="renderWinding()" placeholder="🔍 Model, HP, Slot, Connection ya Motor Type se khojein...">
         </div>
         <div id="windingList"></div>
       </div>
@@ -786,6 +801,13 @@
       if (motorType === 'Other') {
         motorType = document.getElementById('winCustomMotor').value.trim() || 'Other';
       }
+
+      let slot = document.getElementById('winSlot').value;
+      if (slot === 'Other') {
+        const customSlotVal = document.getElementById('winCustomSlot').value.trim();
+        slot = customSlotVal ? customSlotVal + ' Slot' : 'Other';
+      }
+
       const model = document.getElementById('winModel').value.trim();
       const hp = document.getElementById('winHp').value.trim();
       const phase = document.getElementById('winPhase').value;
@@ -811,6 +833,7 @@
       windings.unshift({
         id: Date.now(),
         motorType,
+        slot,
         model,
         hp,
         phase,
@@ -828,11 +851,13 @@
 
       localStorage.setItem('shivansh_windings', JSON.stringify(windings));
 
-      ['winCustomMotor', 'winModel', 'winHp', 'winRpm', 'winRunSwg', 'winStartSwg', 'winRunTurns', 'winStartTurns', 'win3PhaseSwg', 'win3PhaseTurns', 'winPitch', 'winWeight', 'winNote'].forEach(id => {
+      ['winCustomMotor', 'winCustomSlot', 'winModel', 'winHp', 'winRpm', 'winRunSwg', 'winStartSwg', 'winRunTurns', 'winStartTurns', 'win3PhaseSwg', 'win3PhaseTurns', 'winPitch', 'winWeight', 'winNote'].forEach(id => {
         document.getElementById(id).value = '';
       });
       document.getElementById('winMotorType').selectedIndex = 0;
       document.getElementById('winCustomMotorDiv').style.display = 'none';
+      document.getElementById('winSlot').selectedIndex = 0;
+      document.getElementById('winCustomSlotDiv').style.display = 'none';
 
       renderWinding();
     }
@@ -845,6 +870,7 @@
       const filtered = windings.filter(w => 
         w.model.toLowerCase().includes(query) || 
         (w.motorType && w.motorType.toLowerCase().includes(query)) ||
+        (w.slot && w.slot.toLowerCase().includes(query)) ||
         (w.connection && w.connection.toLowerCase().includes(query)) ||
         (w.grouping && w.grouping.toLowerCase().includes(query)) ||
         w.hp.toLowerCase().includes(query)
@@ -867,7 +893,7 @@
               <span class="motor-col-val">⚡ ${w.motorType || 'Motor'}</span>
             </div>
             <div class="record-details">
-              <p><b>Phase:</b> ${w.phase} | <b>RPM:</b> ${w.rpm || '-'}</p>
+              <p><b>Slots:</b> ${w.slot || '-'} | <b>Phase:</b> ${w.phase} | <b>RPM:</b> ${w.rpm || '-'}</p>
               <p><b>Conn:</b> ${w.connection || '-'} | <b>Group:</b> ${w.grouping || '-'}</p>
               ${is3P 
                 ? `<p><b>SWG:</b> ${w.runSwg || '-'} | <b>Turns:</b> ${w.runTurns || '-'}</p>`
@@ -896,9 +922,9 @@
     function exportWindingCSV() {
       const windings = JSON.parse(localStorage.getItem('shivansh_windings')) || [];
       if (windings.length === 0) return alert("Download karne ke liye koi data nahi hai!");
-      let csv = "Motor Type,Model,HP,Phase,RPM,Connection Type,Grouping,Running/3P SWG,Starting SWG,Running/3P Turns,Starting Turns,Pitch/Slot,Wire Weight,Capacitor/Note\n";
+      let csv = "Motor Type,Slots,Model,HP,Phase,RPM,Connection Type,Grouping,Running/3P SWG,Starting SWG,Running/3P Turns,Starting Turns,Pitch/Slot,Wire Weight,Capacitor/Note\n";
       windings.forEach(w => {
-        csv += `"${w.motorType || ''}","${w.model}","${w.hp}","${w.phase}","${w.rpm}","${w.connection || ''}","${w.grouping || ''}","${w.runSwg}","${w.startSwg}","${w.runTurns}","${w.startTurns}","${w.pitch}","${w.weight}","${w.note}"\n`;
+        csv += `"${w.motorType || ''}","${w.slot || ''}","${w.model}","${w.hp}","${w.phase}","${w.rpm}","${w.connection || ''}","${w.grouping || ''}","${w.runSwg}","${w.startSwg}","${w.runTurns}","${w.startTurns}","${w.pitch}","${w.weight}","${w.note}"\n`;
       });
       downloadFile(csv, "Shivansh_Motor_Winding_Data.csv");
     }
