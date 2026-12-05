@@ -345,6 +345,60 @@
       color: #fbbf24;
       font-size: 13.5px;
     }
+    /* NEW STYLES FOR STARTER & AUTO-SWITCH GUIDE */
+    .guide-item-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .guide-item-btn {
+      background-color: #0f172a;
+      border: 1px solid #3b82f6;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.3;
+    }
+    .guide-item-btn.selected {
+      background-color: #1e3a8a;
+      border-color: #fbbf24;
+      color: #fbbf24;
+    }
+    .diagram-box {
+      background-color: #080d1a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px;
+      margin: 8px 0;
+      text-align: center;
+    }
+    .diagram-box svg {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .lang-block {
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .lang-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+      display: block;
+      font-size: 13px;
+    }
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -729,6 +783,8 @@
           <button class="comp-tab-btn" id="cTabTrans" onclick="switchCompPanel('transformer')">🔌 Transformer Calc</button>
           <button class="comp-tab-btn" id="cTabDiode" onclick="switchCompPanel('diode')">⚡ Diode & Bridge</button>
           <button class="comp-tab-btn" id="cTabCapIc" onclick="switchCompPanel('capic')">🔋 Capacitor & IC Guide</button>
+          <button class="comp-tab-btn" id="cTabStarter" onclick="switchCompPanel('starter')">🎛️ Starter Wiring Guide</button>
+          <button class="comp-tab-btn" id="cTabAuto" onclick="switchCompPanel('autoswitch')">⚙️ Auto-Switch Fitting</button>
         </div>
 
         <!-- PANEL 1: RESISTOR COLOR CODE CALCULATOR -->
@@ -918,6 +974,24 @@
           </div>
         </div>
 
+        <!-- PANEL 5: STARTER WIRING & FITTING GUIDE (HINDI + ENGLISH) -->
+        <div id="compPanelStarter" class="comp-panel">
+          <div style="font-size:12px; color:#93c5fd; margin-bottom:8px; font-weight:600;">
+            👇 Starter ka prakar chunein (Photo aur Hindi + English fitting jankari ke liye):
+          </div>
+          <div class="guide-item-grid" id="starterListGrid"></div>
+          <div id="starterDetailView"></div>
+        </div>
+
+        <!-- PANEL 6: AUTO-SWITCH FITTING GUIDE (HINDI + ENGLISH) -->
+        <div id="compPanelAuto" class="comp-panel">
+          <div style="font-size:12px; color:#93c5fd; margin-bottom:8px; font-weight:600;">
+            👇 Auto-Switch ka prakar chunein (Photo aur Hindi + English fitting jankari ke liye):
+          </div>
+          <div class="guide-item-grid" id="autoListGrid"></div>
+          <div id="autoDetailView"></div>
+        </div>
+
       </div>
 
       <!-- 2. FULL DATA BACKUP & RESTORE -->
@@ -996,6 +1070,297 @@
       { name: '1N4148 (Switching / Signal Diode)', spec: '200mA | 100 Volt (Glass Body)', use: 'Control circuit, logic gate aur auto-switch sensing circuit mein.' },
       { name: 'Zener Diode (4.7V, 5.1V, 12V, 15V)', spec: '0.5W / 1W Voltage Regulator', use: 'Reverse bias mein lagaya jata hai. Voltage ko fix rakhne aur IC/MOSFET gate protection ke liye.' },
       { name: 'DB107 / MB6S / KBP206 (Bridge IC)', spec: '1A - 2A | 600V - 1000V', use: 'LED driver aur chhote PCB mein 4 diode ki jagah ek hi 4-pin IC (~ ~ AC input, + - DC output).' }
+    ];
+
+    /* ==================== STARTER & AUTO-SWITCH DATA (HINDI + ENGLISH) ==================== */
+    const starterGuideData = [
+      {
+        id: 'dol_3ph',
+        title: '1. 3-Phase DOL Starter (Direct On Line)',
+        sub: '7.5 HP tak ke 3-phase motor ke liye',
+        svg: `<svg viewBox="0 0 360 215" xmlns="http://www.w3.org/2000/svg">
+          <rect width="360" height="215" rx="8" fill="#0f172a" stroke="#334155"/>
+          <text x="180" y="18" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">3-PHASE DOL STARTER WIRING DIAGRAM</text>
+          <!-- Input Supply -->
+          <text x="35" y="42" fill="#ef4444" font-size="11" font-weight="bold">R (L1)</text>
+          <text x="115" y="42" fill="#eab308" font-size="11" font-weight="bold">Y (L2)</text>
+          <text x="195" y="42" fill="#3b82f6" font-size="11" font-weight="bold">B (L3)</text>
+          <line x1="45" y1="48" x2="45" y2="75" stroke="#ef4444" stroke-width="2.5"/>
+          <line x1="125" y1="48" x2="125" y2="75" stroke="#eab308" stroke-width="2.5"/>
+          <line x1="205" y1="48" x2="205" y2="75" stroke="#3b82f6" stroke-width="2.5"/>
+          <!-- Contactor & OLR Box -->
+          <rect x="25" y="75" width="200" height="75" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+          <text x="125" y="96" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">CONTACTOR + OLR RELAY</text>
+          <text x="125" y="113" fill="#93c5fd" font-size="10" text-anchor="middle">Coil (A1-A2) = 415V AC (2-Phase)</text>
+          <text x="125" y="128" fill="#34d399" font-size="9.5" text-anchor="middle">Hold Contact: 13 - 14 (NO)</text>
+          <text x="125" y="142" fill="#fca5a5" font-size="9.5" text-anchor="middle">OLR Trip: 95 - 96 (NC)</text>
+          <!-- Control Push Buttons -->
+          <rect x="242" y="65" width="104" height="95" rx="6" fill="#1e293b" stroke="#f59e0b"/>
+          <text x="294" y="82" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">PUSH BUTTONS</text>
+          <circle cx="265" cy="103" r="8" fill="#dc2626"/>
+          <text x="280" y="106" fill="#fca5a5" font-size="9.5">STOP (NC)</text>
+          <circle cx="265" cy="132" r="8" fill="#16a34a"/>
+          <text x="280" y="135" fill="#86efac" font-size="9.5">START (NO)</text>
+          <text x="294" y="152" fill="#cbd5e1" font-size="8.5" text-anchor="middle">Series with 95-96 &amp; A1</text>
+          <!-- Motor Output -->
+          <line x1="45" y1="150" x2="45" y2="178" stroke="#ef4444" stroke-width="2.5"/>
+          <line x1="125" y1="150" x2="125" y2="178" stroke="#eab308" stroke-width="2.5"/>
+          <line x1="205" y1="150" x2="205" y2="178" stroke="#3b82f6" stroke-width="2.5"/>
+          <rect x="30" y="178" width="190" height="26" rx="5" fill="#064e3b" stroke="#10b981"/>
+          <text x="125" y="195" fill="#a7f3d0" font-size="11" font-weight="bold" text-anchor="middle">3-PHASE MOTOR (U, V, W)</text>
+        </svg>`,
+        hindi: `• <b>Main Power Wiring:</b> R, Y, B तीनों फेज की सप्लाई को Contactor के ऊपर वाले टर्मिनल (L1, L2, L3) में लगाएं। नीचे Overload Relay (OLR) से निकलने वाले तीन तार (T1, T2, T3) सीधे मोटर के U, V, W तारों में जोड़ें।<br>
+• <b>Control Wiring (415V Coil):</b> एक फेज (R) को सीधे कॉन्टैक्टर के A2 पर दें। दूसरे फेज (Y) को OLR के NC (95-96) से गुजारकर लाल Stop बटन (NC) में दें। Stop बटन के आउटपुट से हरा Start बटन (NO) और Hold पॉइंट (13-14) जोड़कर कॉन्टैक्टर के A1 में दें।<br>
+• <b>Relay Setting:</b> मोटर के फुल लोड एम्पियर के हिसाब से OLR का डायल सेट करें।`,
+        english: `• <b>Power Connection:</b> Connect incoming 3-phase supply (R, Y, B) to Contactor input terminals (L1, L2, L3). Connect Overload Relay (OLR) output terminals (T1, T2, T3) to the 3-phase motor terminals (U, V, W).<br>
+• <b>Control Circuit (415V Coil):</b> Connect one phase directly to Coil A2. Route the second phase through OLR NC (95-96) → Red Stop Button (NC) → Green Start Button (NO) in parallel with Auxiliary NO (13-14) → Coil A1.<br>
+• <b>Protection Tip:</b> Set the OLR current dial equal to the motor's rated Full Load Current (FLC).`
+      },
+      {
+        id: 'sub_1ph',
+        title: '2. 1-Phase Submersible Panel Box',
+        sub: 'Running + Starting Capacitor & Relay Box',
+        svg: `<svg viewBox="0 0 360 215" xmlns="http://www.w3.org/2000/svg">
+          <rect width="360" height="215" rx="8" fill="#0f172a" stroke="#334155"/>
+          <text x="180" y="18" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">1-PHASE SUBMERSIBLE CONTROL PANEL</text>
+          <!-- Input -->
+          <rect x="18" y="34" width="110" height="45" rx="5" fill="#1e293b" stroke="#ef4444"/>
+          <text x="73" y="51" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">230V AC INPUT</text>
+          <text x="73" y="67" fill="#f8fafc" font-size="10" text-anchor="middle">P (Phase) &amp; N (Neutral)</text>
+          <!-- MCB & Meter -->
+          <rect x="148" y="34" width="194" height="45" rx="5" fill="#1e293b" stroke="#3b82f6"/>
+          <text x="245" y="51" fill="#93c5fd" font-size="10" font-weight="bold" text-anchor="middle">MCB → AMP METER → CONTACTOR</text>
+          <text x="245" y="67" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Green Push Button energizes Start Cap</text>
+          <!-- Capacitors -->
+          <rect x="18" y="94" width="155" height="62" rx="5" fill="#1e293b" stroke="#10b981"/>
+          <text x="95" y="110" fill="#34d399" font-size="10" font-weight="bold" text-anchor="middle">CAPACITOR BANK</text>
+          <text x="95" y="126" fill="#f8fafc" font-size="9.5" text-anchor="middle">Running Cap: R &amp; Y (Permanent)</text>
+          <text x="95" y="142" fill="#fbbf24" font-size="9.5" text-anchor="middle">Starting Cap: R &amp; Y (Via Push Btn)</text>
+          <!-- Output Terminal Strip -->
+          <rect x="188" y="94" width="154" height="62" rx="5" fill="#1e293b" stroke="#f59e0b"/>
+          <text x="265" y="110" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">MOTOR CABLE (R - Y - B)</text>
+          <text x="265" y="126" fill="#ef4444" font-size="9.5" text-anchor="middle">R (Red) = Running + Cap 1</text>
+          <text x="265" y="139" fill="#eab308" font-size="9.5" text-anchor="middle">Y (Yellow) = Starting + Cap 2</text>
+          <text x="265" y="152" fill="#60a5fa" font-size="9.5" text-anchor="middle">B (Blue) = Common (Direct Neutral)</text>
+          <!-- Bottom Note -->
+          <rect x="18" y="168" width="324" height="34" rx="5" fill="#064e3b"/>
+          <text x="180" y="189" fill="#a7f3d0" font-size="10" font-weight="bold" text-anchor="middle">⚠️ Button chhodte hi Starting Capacitor disconnect hona chahiye!</text>
+        </svg>`,
+        hindi: `• <b>5-Pin Connector पहचान:</b> पैनल के नीचे 5 टर्मिनल होते हैं: <b>P (Phase), N (Neutral), R (Red), Y (Yellow), B (Blue)</b>.<br>
+• <b>Motor Cable Connection:</b> सबमर्सिबल के <b>Blue (नीला)</b> तार को सीधे Common (B) पर लगाएं। <b>Red (लाल)</b> तार को R पर और <b>Yellow (पीला)</b> तार को Y पर लगाएं।<br>
+• <b>Capacitor Connection:</b> Running कैपेसिटर के दोनों तार स्थायी रूप से R और Y के बीच जुड़ते हैं। Starting कैपेसिटर (100-150 µF) का एक तार R पर और दूसरा तार हरे Start पुश बटन के जरिए Y पर जुड़ता है (ताकि बटन दबाने पर ही झटका मिले)।`,
+        english: `• <b>Terminal Identification:</b> The 5-way connector block has <b>P (Phase), N (Neutral), R (Red), Y (Yellow), and B (Blue)</b>.<br>
+• <b>Submersible Cable Wiring:</b> Connect the motor's <b>Blue wire (Common)</b> to B, <b>Red wire (Running)</b> to R, and <b>Yellow wire (Starting)</b> to Y.<br>
+• <b>Capacitor Wiring:</b> Connect the Running Capacitor permanently across R and Y. Connect the Starting Capacitor (100–150 µF) across R and Y through the momentary Green Start push button so it disconnects immediately once the button is released.`
+      },
+      {
+        id: 'star_delta_semi',
+        title: '3. Semi-Automatic Star-Delta Starter',
+        sub: '10 HP se 25 HP heavy 3-phase motors ke liye',
+        svg: `<svg viewBox="0 0 360 215" xmlns="http://www.w3.org/2000/svg">
+          <rect width="360" height="215" rx="8" fill="#0f172a" stroke="#334155"/>
+          <text x="180" y="18" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">STAR-DELTA STARTER (6-WIRE MOTOR)</text>
+          <!-- 3 Contactors -->
+          <rect x="20" y="34" width="95" height="58" rx="5" fill="#1e293b" stroke="#3b82f6"/>
+          <text x="67" y="53" fill="#93c5fd" font-size="10" font-weight="bold" text-anchor="middle">MAIN (KM1)</text>
+          <text x="67" y="69" fill="#cbd5e1" font-size="9" text-anchor="middle">Feeds U1, V1, W1</text>
+          <text x="67" y="83" fill="#34d399" font-size="9" text-anchor="middle">+ OLR Protection</text>
+
+          <rect x="132" y="34" width="95" height="58" rx="5" fill="#1e293b" stroke="#10b981"/>
+          <text x="179" y="53" fill="#34d399" font-size="10" font-weight="bold" text-anchor="middle">DELTA (KM2)</text>
+          <text x="179" y="69" fill="#cbd5e1" font-size="9" text-anchor="middle">Feeds U2, V2, W2</text>
+          <text x="179" y="83" fill="#fbbf24" font-size="9" text-anchor="middle">Full Voltage Run</text>
+
+          <rect x="244" y="34" width="96" height="58" rx="5" fill="#1e293b" stroke="#f59e0b"/>
+          <text x="292" y="53" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">STAR (KM3)</text>
+          <text x="292" y="69" fill="#cbd5e1" font-size="9" text-anchor="middle">Shorts U2-V2-W2</text>
+          <text x="292" y="83" fill="#fca5a5" font-size="9" text-anchor="middle">Start Only (58% V)</text>
+
+          <!-- Motor 6 Terminals -->
+          <rect x="20" y="108" width="320" height="54" rx="6" fill="#1e293b" stroke="#64748b"/>
+          <text x="180" y="125" fill="#f8fafc" font-size="10.5" font-weight="bold" text-anchor="middle">MOTOR TERMINAL PLATE (6 LEADS)</text>
+          <text x="180" y="142" fill="#93c5fd" font-size="10" text-anchor="middle">Coil 1: U1 - U2  |  Coil 2: V1 - V2  |  Coil 3: W1 - W2</text>
+          <text x="180" y="156" fill="#34d399" font-size="9" text-anchor="middle">Delta Pairing: (U1+W2 = R), (V1+U2 = Y), (W1+V2 = B)</text>
+
+          <rect x="20" y="172" width="320" height="30" rx="5" fill="#78350f"/>
+          <text x="180" y="191" fill="#fde68a" font-size="9.5" font-weight="bold" text-anchor="middle">⚠️ Interlock Zaroori: Star (KM3) aur Delta (KM2) ek saath ON nahi hone chahiye!</text>
+        </svg>`,
+        hindi: `• <b>6 तारों की पहचान:</b> मोटर से आने वाले 6 तारों (3 कॉइल के 6 सिरे) को मल्टीमीटर से चेक करें: (U1-U2), (V1-V2), (W1-W2)।<br>
+• <b>Starter Connection:</b> पहले सेट (U1, V1, W1) को Main Contactor के आउटपुट में लगाएं। दूसरे सेट (U2, V2, W2) को Delta Contactor के आउटपुट में इस तरह लगाएं कि डेल्टा बनने पर हर कॉइल को 2 अलग-अलग फेज (415V) मिलें (जैसे U1 के साथ W2, V1 के साथ U2, W1 के साथ V2)।<br>
+• <b>Kaam karne ka tarika:</b> बटन दबाने पर पहले Star और Main कॉन्टैक्टर चालू होते हैं। मोटर स्पीड पकड़ने के बाद बटन छोड़ते ही Star बंद होकर Delta कॉन्टैक्टर लग जाता है।`,
+        english: `• <b>6-Lead Identification:</b> Identify the 3 independent winding pairs using continuity: (U1-U2), (V1-V2), and (W1-W2).<br>
+• <b>Power Connection:</b> Connect (U1, V1, W1) to the Main Contactor output. Connect (U2, V2, W2) to the Delta Contactor so that in Delta mode each phase winding gets 415V across two different phases: Pair R=(U1+W2), Y=(V1+U2), B=(W1+V2).<br>
+• <b>Operation & Interlock:</b> Pressing Start engages Star + Main contactors. Releasing the button drops Star and latches Delta. Always wire NC electrical interlocking between Star and Delta coils to prevent a dead short.`
+      },
+      {
+        id: 'star_delta_auto',
+        title: '4. Fully Automatic Star-Delta (With Timer)',
+        sub: 'Timer relay ke saath automatic changeover',
+        svg: `<svg viewBox="0 0 360 215" xmlns="http://www.w3.org/2000/svg">
+          <rect width="360" height="215" rx="8" fill="#0f172a" stroke="#334155"/>
+          <text x="180" y="18" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">FULLY AUTOMATIC STAR-DELTA + TIMER</text>
+          <rect x="25" y="36" width="310" height="44" rx="5" fill="#1e293b" stroke="#3b82f6"/>
+          <text x="180" y="54" fill="#93c5fd" font-size="10.5" font-weight="bold" text-anchor="middle">STEP 1: START BUTTON → TIMER + STAR + MAIN ON</text>
+          <text x="180" y="70" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Motor starts smoothly in Star (Low Ampere)</text>
+
+          <rect x="25" y="92" width="310" height="44" rx="5" fill="#1e293b" stroke="#f59e0b"/>
+          <text x="180" y="110" fill="#fbbf24" font-size="10.5" font-weight="bold" text-anchor="middle">STEP 2: TIMER DELAY (8 TO 12 SECONDS)</text>
+          <text x="180" y="126" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Timer NC (15-16) opens → Star Contactor OFF</text>
+
+          <rect x="25" y="148" width="310" height="50" rx="5" fill="#064e3b" stroke="#10b981"/>
+          <text x="180" y="167" fill="#34d399" font-size="10.5" font-weight="bold" text-anchor="middle">STEP 3: TIMER NO (15-18) CLOSES → DELTA ON</text>
+          <text x="180" y="184" fill="#a7f3d0" font-size="9.5" text-anchor="middle">Main + Delta run continuously at full power</text>
+        </svg>`,
+        hindi: `• <b>Timer Connection:</b> इसमें एक Star-Delta Timer (जैसे L&T, Minilec, GIC) लगता है जिसमें Common (15), NC (16 - Star के लिए) और NO (18 - Delta के लिए) पॉइंट होते हैं।<br>
+• <b>Control Sequence:</b> Start दबाते ही Main कॉन्टैक्टर होल्ड होता है और टाइमर को सप्लाई मिलती है। टाइमर के NC (16) से Star कॉन्टैक्टर तुरंत चालू हो जाता है।<br>
+• <b>Changeover Setting:</b> टाइमर पर <b>8 से 12 सेकंड</b> का समय सेट करें। समय पूरा होते ही टाइमर NC को छोड़कर NO (18) पर सप्लाई भेजता है, जिससे Star बंद होकर Delta चालू हो जाता है।`,
+        english: `• <b>Timer Terminals:</b> Uses a dedicated Star-Delta timer (e.g., L&T, Minilec, GIC) featuring Common (15), Star NC (16), and Delta NO (18) with a 50–100ms pause gap.<br>
+• <b>Control Sequence:</b> Pressing Start latches the Main contactor and powers the Timer coil. Power flows through Timer NC (16) and Delta NC interlock to energize the Star contactor.<br>
+• <b>Time Setting:</b> Set the timer dial to <b>8–12 seconds</b> depending on motor load. Once timed out, Star drops out and Timer NO (18) energizes the Delta contactor.`
+      }
+    ];
+
+    const autoSwitchGuideData = [
+      {
+        id: 'auto_6wire',
+        title: '1. 6-Wire 3-Phase Auto-Switch (Standard)',
+        sub: 'R, Y, B + S1, S2, S3 (DOL Starter ke liye)',
+        svg: `<svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="360" height="220" rx="8" fill="#0f172a" stroke="#334155"/>
+          <text x="180" y="18" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">6-WIRE AUTO-SWITCH FITTING (DOL STARTER)</text>
+          <!-- Auto Switch Box -->
+          <rect x="20" y="34" width="135" height="145" rx="6" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+          <text x="87" y="52" fill="#93c5fd" font-size="10.5" font-weight="bold" text-anchor="middle">AUTO-SWITCH (6 WIRE)</text>
+          <text x="32" y="74" fill="#ef4444" font-size="10" font-weight="bold">1. Red (R) ────────►</text>
+          <text x="32" y="92" fill="#eab308" font-size="10" font-weight="bold">2. Yellow (Y) ─────►</text>
+          <text x="32" y="110" fill="#3b82f6" font-size="10" font-weight="bold">3. Blue (B) ───────►</text>
+          <line x1="28" y1="118" x2="147" y2="118" stroke="#334155"/>
+          <text x="32" y="135" fill="#cbd5e1" font-size="9.5" font-weight="bold">4. S1 (White/Grey) ─►</text>
+          <text x="32" y="152" fill="#34d399" font-size="9.5" font-weight="bold">5. S2 (Green) ─────►</text>
+          <text x="32" y="169" fill="#f59e0b" font-size="9.5" font-weight="bold">6. S3 (Orange/Blk) ─►</text>
+
+          <!-- Starter Points -->
+          <rect x="175" y="34" width="165" height="145" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+          <text x="257" y="52" fill="#34d399" font-size="10.5" font-weight="bold" text-anchor="middle">STARTER CONNECTIONS</text>
+          <text x="185" y="74" fill="#fca5a5" font-size="9.5">Main Input L1 (R Phase)</text>
+          <text x="185" y="92" fill="#fde047" font-size="9.5">Main Input L2 (Y Phase)</text>
+          <text x="185" y="110" fill="#93c5fd" font-size="9.5">Main Input L3 (B Phase)</text>
+          <line x1="182" y1="118" x2="332" y2="118" stroke="#334155"/>
+          <text x="185" y="135" fill="#e2e8f0" font-size="9">Stop Button Input (96)</text>
+          <text x="185" y="152" fill="#86efac" font-size="9">Start Button Out / Coil A1</text>
+          <text x="185" y="169" fill="#fcd34d" font-size="9">Hold Point (14) / Start In</text>
+
+          <rect x="20" y="187" width="320" height="24" rx="4" fill="#78350f"/>
+          <text x="180" y="203" fill="#fde68a" font-size="9.5" font-weight="bold" text-anchor="middle">⚠️ Red Strip (Stop Button ki patti) ko hatana zaroori hai!</text>
+        </svg>`,
+        hindi: `• <b>3 Phase Sensing Wires (R, Y, B):</b> ऑटो के <b>Red, Yellow, Blue</b> तारों को स्टार्टर के इनपुट टर्मिनल (L1, L2, L3) पर सीधे जोड़ें (MCB के बाद)।<br>
+• <b>Stop Patti Hatayein:</b> स्टार्टर में लाल Stop बटन और हरे Start बटन के बीच लगी तांबे की पत्ती (link strip) को खोलकर अलग कर दें।<br>
+• <b>Control Wires (S1, S2, S3):</b><br>
+  1. <b>S1</b> को Stop बटन के इनपुट (जहां OLR 96 से फेज आ रहा है) पर लगाएं।<br>
+  2. <b>S2</b> को Start बटन के आउटपुट / कॉन्टैक्टर कॉइल A1 पर लगाएं।<br>
+  3. <b>S3</b> को कॉन्टैक्टर के Hold पॉइंट (14 नंबर) पर लगाएं।<br>
+• <b>Phase Reverse Check:</b> अगर ऑटो की हरी बत्ती न जले (लाल बत्ती जले), तो इनपुट के किसी भी 2 फेज (R और Y) को आपस में बदल दें।`,
+        english: `• <b>3-Phase Supply (R, Y, B):</b> Connect the Auto-Switch's <b>Red, Yellow, and Blue</b> wires directly to the incoming 3-phase terminals (L1, L2, L3) of the starter.<br>
+• <b>Remove Link Strip:</b> Disconnect/remove the jumper strip between the Red Stop button and Green Start button.<br>
+• <b>Control Wiring (S1, S2, S3):</b><br>
+  1. Connect <b>S1</b> to the Stop button input terminal (coming from OLR 96).<br>
+  2. Connect <b>S2</b> to the Start button output / Contactor Coil A1.<br>
+  3. Connect <b>S3</b> to the Contactor Hold terminal (NO 14).<br>
+• <b>Phase Sequence:</b> If the fault/reverse LED glows instead of healthy green, swap any two incoming phase wires (R & Y).`
+      },
+      {
+        id: 'auto_7wire',
+        title: '2. 7-Wire Auto-Switch (With Dry-Run)',
+        sub: 'Current Sensing CT Coil / Dry-Run Protection',
+        svg: `<svg viewBox="0 0 360 215" xmlns="http://www.w3.org/2000/svg">
+          <rect width="360" height="215" rx="8" fill="#0f172a" stroke="#334155"/>
+          <text x="180" y="18" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">7-WIRE AUTO-SWITCH + DRY RUN SENSOR</text>
+          <rect x="20" y="34" width="320" height="62" rx="6" fill="#1e293b" stroke="#3b82f6"/>
+          <text x="180" y="52" fill="#93c5fd" font-size="10.5" font-weight="bold" text-anchor="middle">1 TO 6 WIRES = SAME AS 6-WIRE AUTO</text>
+          <text x="180" y="69" fill="#cbd5e1" font-size="9.5" text-anchor="middle">R, Y, B (3-Phase Supply) + S1, S2, S3 (Starter Control)</text>
+          <text x="180" y="85" fill="#34d399" font-size="9.5" text-anchor="middle">Protects against Single Phasing &amp; High/Low Voltage</text>
+
+          <rect x="20" y="108" width="320" height="60" rx="6" fill="#1e293b" stroke="#f59e0b"/>
+          <text x="180" y="126" fill="#fbbf24" font-size="10.5" font-weight="bold" text-anchor="middle">7th WIRE (CT SENSOR LOOP) = DRY-RUN PROTECTION</text>
+          <text x="180" y="143" fill="#f8fafc" font-size="9.5" text-anchor="middle">Motor ke kisi ek output wire (R ya B) ko CT ring se guzarein</text>
+          <text x="180" y="158" fill="#fca5a5" font-size="9" text-anchor="middle">Borewell mein paani khatam hone par motor apne aap band hogi</text>
+
+          <rect x="20" y="176" width="320" height="26" rx="5" fill="#064e3b"/>
+          <text x="180" y="193" fill="#a7f3d0" font-size="9.5" font-weight="bold" text-anchor="middle">Tip: Dry-Run Ampere knob ko running load se 2A kam par set karein</text>
+        </svg>`,
+        hindi: `• <b>6 तारों का कनेक्शन:</b> इसके पहले 6 तार (R, Y, B और S1, S2, S3) बिल्कुल सामान्य 6-Wire ऑटो-स्विच की तरह ही स्टार्टर में जुड़ते हैं।<br>
+• <b>7वां तार / CT Coil (Dry-Run):</b> मोटर को जाने वाले किसी भी एक तार (R, Y या B) को ऑटो के साथ आए गोल सेंसर (CT Ring) के बीच से निकालकर मोटर में जोड़ें।<br>
+• <b>Dry-Run Setting:</b> जब बोरवेल या कुएं में पानी खत्म होता है, तो मोटर कम एम्पियर (No-Load) लेने लगती है। ऑटो पर दिए गए Dry-Run नॉब को मोटर के सामान्य लोड एम्पियर से 2 एम्पियर नीचे सेट करें।`,
+        english: `• <b>First 6 Wires:</b> Wires 1 to 6 (R, Y, B and S1, S2, S3) connect identically to the standard 6-wire DOL auto-switch.<br>
+• <b>7th Wire / CT Loop (Dry-Run):</b> Pass one outgoing motor phase wire through the Current Transformer (CT) ring sensor before connecting it to the motor.<br>
+• <b>Calibration:</b> When the borewell runs dry, motor current drops. Set the Dry-Run dial on the auto-switch about 1.5–2A below normal running current so it trips automatically.`
+      },
+      {
+        id: 'auto_1ph_water',
+        title: '3. 1-Phase Tank / Submersible Auto Controller',
+        sub: 'Chhat ki tanki bharne par motor auto-off',
+        svg: `<svg viewBox="0 0 360 215" xmlns="http://www.w3.org/2000/svg">
+          <rect width="360" height="215" rx="8" fill="#0f172a" stroke="#334155"/>
+          <text x="180" y="18" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">1-PHASE WATER LEVEL AUTO CONTROLLER</text>
+          <rect x="20" y="36" width="145" height="75" rx="6" fill="#1e293b" stroke="#3b82f6"/>
+          <text x="92" y="54" fill="#93c5fd" font-size="10" font-weight="bold" text-anchor="middle">POWER &amp; MOTOR</text>
+          <text x="92" y="72" fill="#f8fafc" font-size="9.5" text-anchor="middle">L &amp; N = 230V AC Input</text>
+          <text x="92" y="88" fill="#34d399" font-size="9.5" text-anchor="middle">M1 &amp; M2 = Motor / Panel</text>
+          <text x="92" y="103" fill="#94a3b8" font-size="8.5" text-anchor="middle">(12V DC Safe Sensor Output)</text>
+
+          <rect x="180" y="36" width="160" height="75" rx="6" fill="#1e293b" stroke="#10b981"/>
+          <text x="260" y="54" fill="#34d399" font-size="10" font-weight="bold" text-anchor="middle">TANK SENSORS (3 WIRE)</text>
+          <text x="260" y="72" fill="#ef4444" font-size="9.5" text-anchor="middle">TOP (High) = Tank Full Off</text>
+          <text x="260" y="88" fill="#eab308" font-size="9.5" text-anchor="middle">MID (Low) = Motor Auto ON</text>
+          <text x="260" y="103" fill="#60a5fa" font-size="9.5" text-anchor="middle">COM = Tank Bottom (Ground)</text>
+
+          <rect x="20" y="124" width="320" height="75" rx="6" fill="#1e293b" stroke="#f59e0b"/>
+          <text x="180" y="143" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">SUBMERSIBLE PANEL KE SAATH FITTING</text>
+          <text x="180" y="160" fill="#cbd5e1" font-size="9.5" text-anchor="middle">1 HP se badi submersible motor ko seedha controller se na chalayein.</text>
+          <text x="180" y="176" fill="#34d399" font-size="9.5" text-anchor="middle">Controller ke M1-M2 se Panel ke Contactor Coil ko ON-OFF karein.</text>
+        </svg>`,
+        hindi: `• <b>Sensor Fitting (3 Taar):</b> टंकी में 3 स्टेनलेस स्टील सेंसर डालें: <b>COM (सबसे नीचे तली में)</b>, <b>LOW (बीच में - जहां से मोटर चालू करनी है)</b>, और <b>HIGH (ऊपर ओवरफ्लो पाइप से 2 इंच नीचे)</b>।<br>
+• <b>Motor / Panel Connection:</b> अगर मोटर 0.5 HP टुल्लू पंप है तो सीधे M1-M2 में जोड़ें। अगर 1 HP या बड़ी सबमर्सिबल मोटर है, तो कंट्रोलर के आउटपुट से सबमर्सिबल पैनल के कॉन्टैक्टर कॉइल को सप्लाई दें।<br>
+• <b>Safety:</b> सेंसर के तारों में केवल 12V DC करंट जाता है, इसलिए पानी में करंट का कोई खतरा नहीं रहता।`,
+        english: `• <b>Tank Sensor Placement:</b> Suspend 3 stainless-steel probes inside the overhead tank: <b>COM (at the tank bottom)</b>, <b>LOW (at desired refill trigger level)</b>, and <b>HIGH (2 inches below overflow pipe)</b>.<br>
+• <b>Load Connection:</b> Connect a 0.5 HP Tullu pump directly to M1-M2. For 1 HP+ submersible pumps, use M1-M2 to drive the submersible panel's Contactor coil.<br>
+• <b>Safety Note:</b> Sensor wires carry isolated low-voltage DC (12V), ensuring zero shock hazard in water.`
+      },
+      {
+        id: 'auto_mobile_gsm',
+        title: '4. Mobile / GSM Starter Controller',
+        sub: 'Phone call ya SMS se khet ki motor chalana',
+        svg: `<svg viewBox="0 0 360 215" xmlns="http://www.w3.org/2000/svg">
+          <rect width="360" height="215" rx="8" fill="#0f172a" stroke="#334155"/>
+          <text x="180" y="18" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">MOBILE / GSM PUMP STARTER CONTROLLER</text>
+          <rect x="20" y="36" width="320" height="52" rx="6" fill="#1e293b" stroke="#3b82f6"/>
+          <text x="180" y="54" fill="#93c5fd" font-size="10.5" font-weight="bold" text-anchor="middle">POWER SUPPLY: R, Y, B (415V) YA P, N (230V)</text>
+          <text x="180" y="71" fill="#cbd5e1" font-size="9.5" text-anchor="middle">2G/4G SIM Card lagayein (Network signal check karein)</text>
+
+          <rect x="20" y="100" width="152" height="65" rx="6" fill="#1e293b" stroke="#10b981"/>
+          <text x="96" y="118" fill="#34d399" font-size="10" font-weight="bold" text-anchor="middle">START RELAY (NO)</text>
+          <text x="96" y="135" fill="#f8fafc" font-size="9" text-anchor="middle">Green Start Button ke</text>
+          <text x="96" y="149" fill="#f8fafc" font-size="9" text-anchor="middle">Parallel mein jodein</text>
+
+          <rect x="188" y="100" width="152" height="65" rx="6" fill="#1e293b" stroke="#ef4444"/>
+          <text x="264" y="118" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">STOP RELAY (NC)</text>
+          <text x="264" y="135" fill="#f8fafc" font-size="9" text-anchor="middle">Red Stop Button ke</text>
+          <text x="264" y="149" fill="#f8fafc" font-size="9" text-anchor="middle">Series mein jodein</text>
+
+          <rect x="20" y="175" width="320" height="26" rx="5" fill="#064e3b"/>
+          <text x="180" y="192" fill="#a7f3d0" font-size="9.5" font-weight="bold" text-anchor="middle">Master Number register karne ke baad call/SMS se ON-OFF hoga</text>
+        </svg>`,
+        hindi: `• <b>SIM Card & Supply:</b> डिवाइस में चालू SIM कार्ड डालें (जिसमें SMS/Calling पैक हो) और R, Y, B टर्मिनल पर 3-फेज सप्लाई दें।<br>
+• <b>Starter Connection:</b><br>
+  1. मोबाइल कंट्रोलर के <b>START (NO)</b> के दो तारों को स्टार्टर के हरे Start बटन के दोनों पॉइंट पर (Parallel में) जोड़ें।<br>
+  2. कंट्रोलर के <b>STOP (NC)</b> के दो तारों को स्टार्टर के लाल Stop बटन के सीरीज में जोड़ें।<br>
+• <b>Number Register:</b> डिवाइस चालू होने पर अपने मोबाइल से कॉल करें या मैनुअल के अनुसार Master Number रजिस्टर करें। बिजली आने-जाने का SMS भी मोबाइल पर मिलेगा।`,
+        english: `• <b>SIM & Power Setup:</b> Insert an active SIM card with SMS/voice validity and connect R, Y, B terminals to the incoming 3-phase supply.<br>
+• <b>Starter Interfacing:</b><br>
+  1. Wire the GSM unit's <b>START (NO)</b> relay contacts in parallel across the starter's Green Start push button.<br>
+  2. Wire the <b>STOP (NC)</b> relay contacts in series with the Red Stop push button.<br>
+• <b>Registration:</b> Dial the SIM number or send the registration SMS to bind your Master phone number for remote ON/OFF and power-status alerts.`
+      }
     ];
 
     function toggleCustom(selectId, divId) {
@@ -1677,10 +2042,10 @@
 
     /* ==================== COMPONENT GUIDE FUNCTIONS ==================== */
     function switchCompPanel(panelName) {
-      ['compPanelResistor', 'compPanelTransformer', 'compPanelDiode', 'compPanelCapIc'].forEach(id => {
+      ['compPanelResistor', 'compPanelTransformer', 'compPanelDiode', 'compPanelCapIc', 'compPanelStarter', 'compPanelAuto'].forEach(id => {
         document.getElementById(id).classList.remove('active');
       });
-      ['cTabRes', 'cTabTrans', 'cTabDiode', 'cTabCapIc'].forEach(id => {
+      ['cTabRes', 'cTabTrans', 'cTabDiode', 'cTabCapIc', 'cTabStarter', 'cTabAuto'].forEach(id => {
         document.getElementById(id).classList.remove('active');
       });
 
@@ -1696,7 +2061,76 @@
       } else if (panelName === 'capic') {
         document.getElementById('compPanelCapIc').classList.add('active');
         document.getElementById('cTabCapIc').classList.add('active');
+      } else if (panelName === 'starter') {
+        document.getElementById('compPanelStarter').classList.add('active');
+        document.getElementById('cTabStarter').classList.add('active');
+      } else if (panelName === 'autoswitch') {
+        document.getElementById('compPanelAuto').classList.add('active');
+        document.getElementById('cTabAuto').classList.add('active');
       }
+    }
+
+    /* ==================== RENDER STARTER & AUTO-SWITCH GUIDES ==================== */
+    function initStarterAndAutoGuides() {
+      const starterGrid = document.getElementById('starterListGrid');
+      starterGrid.innerHTML = starterGuideData.map((item, idx) => `
+        <button class="guide-item-btn ${idx === 0 ? 'selected' : ''}" id="stBtn_${item.id}" onclick="showStarterDetail('${item.id}')">
+          <div style="color:#fbbf24; font-weight:bold;">${item.title}</div>
+          <div style="font-size:10px; color:#94a3b8; margin-top:2px;">${item.sub}</div>
+        </button>
+      `).join('');
+      showStarterDetail(starterGuideData[0].id);
+
+      const autoGrid = document.getElementById('autoListGrid');
+      autoGrid.innerHTML = autoSwitchGuideData.map((item, idx) => `
+        <button class="guide-item-btn ${idx === 0 ? 'selected' : ''}" id="auBtn_${item.id}" onclick="showAutoDetail('${item.id}')">
+          <div style="color:#fbbf24; font-weight:bold;">${item.title}</div>
+          <div style="font-size:10px; color:#94a3b8; margin-top:2px;">${item.sub}</div>
+        </button>
+      `).join('');
+      showAutoDetail(autoSwitchGuideData[0].id);
+    }
+
+    function showStarterDetail(id) {
+      starterGuideData.forEach(s => {
+        const btn = document.getElementById('stBtn_' + s.id);
+        if (btn) btn.classList.toggle('selected', s.id === id);
+      });
+      const item = starterGuideData.find(s => s.id === id);
+      if (!item) return;
+
+      document.getElementById('starterDetailView').innerHTML = `
+        <div class="diagram-box">${item.svg}</div>
+        <div class="lang-block" style="border-left: 3px solid #f59e0b;">
+          <span class="lang-title" style="color:#fbbf24;">🇮🇳 हिंदी में फिटिंग और वायरिंग जानकारी:</span>
+          <div style="color:#e2e8f0;">${item.hindi}</div>
+        </div>
+        <div class="lang-block" style="border-left: 3px solid #3b82f6;">
+          <span class="lang-title" style="color:#93c5fd;">🇬🇧 Fitting & Wiring Details in English:</span>
+          <div style="color:#cbd5e1;">${item.english}</div>
+        </div>
+      `;
+    }
+
+    function showAutoDetail(id) {
+      autoSwitchGuideData.forEach(a => {
+        const btn = document.getElementById('auBtn_' + a.id);
+        if (btn) btn.classList.toggle('selected', a.id === id);
+      });
+      const item = autoSwitchGuideData.find(a => a.id === id);
+      if (!item) return;
+
+      document.getElementById('autoDetailView').innerHTML = `
+        <div class="diagram-box">${item.svg}</div>
+        <div class="lang-block" style="border-left: 3px solid #10b981;">
+          <span class="lang-title" style="color:#34d399;">🇮🇳 हिंदी में ऑटो-स्विच फिटिंग जानकारी:</span>
+          <div style="color:#e2e8f0;">${item.hindi}</div>
+        </div>
+        <div class="lang-block" style="border-left: 3px solid #3b82f6;">
+          <span class="lang-title" style="color:#93c5fd;">🇬🇧 Auto-Switch Fitting Details in English:</span>
+          <div style="color:#cbd5e1;">${item.english}</div>
+        </div>
+      `;
     }
 
     function toggleResistorBands() {
@@ -1911,6 +2345,7 @@
       renderSwgTable();
       calculateResistor();
       renderDiodeGuide();
+      initStarterAndAutoGuides();
     };
   </script>
 </body>
