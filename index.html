@@ -288,6 +288,63 @@
       background-color: #1e293b;
       color: #fbbf24;
     }
+    .comp-sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .comp-tab-btn {
+      padding: 8px 6px;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .comp-tab-btn.active {
+      background-color: #f59e0b;
+      border-color: #f59e0b;
+      color: #0f172a;
+      font-weight: bold;
+    }
+    .comp-panel { display: none; }
+    .comp-panel.active { display: block; }
+    .resistor-body {
+      background: #e2c290;
+      height: 36px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 0 20px;
+      margin: 12px auto;
+      max-width: 260px;
+      border: 2px solid #94a3b8;
+      position: relative;
+    }
+    .resistor-band {
+      width: 12px;
+      height: 100%;
+      background-color: #000;
+    }
+    .comp-info-card {
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-left: 3px solid #10b981;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .comp-info-card strong {
+      color: #fbbf24;
+      font-size: 13.5px;
+    }
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -663,6 +720,206 @@
         </div>
       </div>
 
+      <!-- NEW: ELECTRONIC COMPONENTS JAANKARI & CALCULATION GUIDE -->
+      <div class="card">
+        <div class="card-title">⚡ Electronic Components & Calculation Guide</div>
+        
+        <div class="comp-sub-tabs">
+          <button class="comp-tab-btn active" id="cTabRes" onclick="switchCompPanel('resistor')">🎨 Resistor Calculator</button>
+          <button class="comp-tab-btn" id="cTabTrans" onclick="switchCompPanel('transformer')">🔌 Transformer Calc</button>
+          <button class="comp-tab-btn" id="cTabDiode" onclick="switchCompPanel('diode')">⚡ Diode & Bridge</button>
+          <button class="comp-tab-btn" id="cTabCapIc" onclick="switchCompPanel('capic')">🔋 Capacitor & IC Guide</button>
+        </div>
+
+        <!-- PANEL 1: RESISTOR COLOR CODE CALCULATOR -->
+        <div id="compPanelResistor" class="comp-panel active">
+          <div class="form-group">
+            <label>Band Type Chunein:</label>
+            <select id="resBandMode" onchange="toggleResistorBands()">
+              <option value="4">4-Band Resistor (Aam Resistor)</option>
+              <option value="5">5-Band Resistor (Precision / Metal Film)</option>
+            </select>
+          </div>
+
+          <!-- Visual Resistor Preview -->
+          <div class="resistor-body">
+            <div class="resistor-band" id="visBand1"></div>
+            <div class="resistor-band" id="visBand2"></div>
+            <div class="resistor-band" id="visBand3" style="display:none;"></div>
+            <div class="resistor-band" id="visBandMul"></div>
+            <div class="resistor-band" id="visBandTol"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>1st Band (Pehla Rang)</label>
+              <select id="resB1" onchange="calculateResistor()">
+                <option value="1" data-color="#78350f" selected>Brown (1)</option>
+                <option value="2" data-color="#dc2626">Red (2)</option>
+                <option value="3" data-color="#f97316">Orange (3)</option>
+                <option value="4" data-color="#eab308">Yellow (4)</option>
+                <option value="5" data-color="#16a34a">Green (5)</option>
+                <option value="6" data-color="#2563eb">Blue (6)</option>
+                <option value="7" data-color="#9333ea">Violet (7)</option>
+                <option value="8" data-color="#64748b">Grey (8)</option>
+                <option value="9" data-color="#ffffff">White (9)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>2nd Band (Doosra Rang)</label>
+              <select id="resB2" onchange="calculateResistor()">
+                <option value="0" data-color="#000000" selected>Black (0)</option>
+                <option value="1" data-color="#78350f">Brown (1)</option>
+                <option value="2" data-color="#dc2626">Red (2)</option>
+                <option value="3" data-color="#f97316">Orange (3)</option>
+                <option value="4" data-color="#eab308">Yellow (4)</option>
+                <option value="5" data-color="#16a34a">Green (5)</option>
+                <option value="6" data-color="#2563eb">Blue (6)</option>
+                <option value="7" data-color="#9333ea">Violet (7)</option>
+                <option value="8" data-color="#64748b">Grey (8)</option>
+                <option value="9" data-color="#ffffff">White (9)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" id="resB3Div" style="display:none;">
+            <label>3rd Band (Teesra Rang - 5 Band ke liye)</label>
+            <select id="resB3" onchange="calculateResistor()">
+              <option value="0" data-color="#000000" selected>Black (0)</option>
+              <option value="1" data-color="#78350f">Brown (1)</option>
+              <option value="2" data-color="#dc2626">Red (2)</option>
+              <option value="3" data-color="#f97316">Orange (3)</option>
+              <option value="4" data-color="#eab308">Yellow (4)</option>
+              <option value="5" data-color="#16a34a">Green (5)</option>
+              <option value="6" data-color="#2563eb">Blue (6)</option>
+              <option value="7" data-color="#9333ea">Violet (7)</option>
+              <option value="8" data-color="#64748b">Grey (8)</option>
+              <option value="9" data-color="#ffffff">White (9)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Multiplier (Zero / Gunak)</label>
+              <select id="resMul" onchange="calculateResistor()">
+                <option value="1" data-color="#000000">Black (×1 Ω)</option>
+                <option value="10" data-color="#78350f">Brown (×10 Ω)</option>
+                <option value="100" data-color="#dc2626">Red (×100 Ω)</option>
+                <option value="1000" data-color="#f97316" selected>Orange (×1 kΩ)</option>
+                <option value="10000" data-color="#eab308">Yellow (×10 kΩ)</option>
+                <option value="100000" data-color="#16a34a">Green (×100 kΩ)</option>
+                <option value="1000000" data-color="#2563eb">Blue (×1 MΩ)</option>
+                <option value="0.1" data-color="#d4af37">Gold (×0.1 Ω)</option>
+                <option value="0.01" data-color="#c0c0c0">Silver (×0.01 Ω)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tolerance</label>
+              <select id="resTol" onchange="calculateResistor()">
+                <option value="±5%" data-color="#d4af37" selected>Gold (±5%)</option>
+                <option value="±1%" data-color="#78350f">Brown (±1%)</option>
+                <option value="±2%" data-color="#dc2626">Red (±2%)</option>
+                <option value="±10%" data-color="#c0c0c0">Silver (±10%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="hisab-preview-box">
+            <div class="hisab-row hisab-total"><span>Resistor Value:</span> <span id="resValueOutput" style="font-size:16px;">10 kΩ ±5%</span></div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: TRANSFORMER CALCULATION -->
+        <div id="compPanelTransformer" class="comp-panel">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Bobbin Chaudai (Width in Inch)</label>
+              <input type="number" step="0.1" id="trWidth" oninput="calculateTransformer()" placeholder="Jaise: 1.5">
+            </div>
+            <div class="form-group">
+              <label>Bobbin Motai (Stack in Inch)</label>
+              <input type="number" step="0.1" id="trStack" oninput="calculateTransformer()" placeholder="Jaise: 2.0">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Primary Voltage (AC Input)</label>
+              <input type="number" id="trPriVolt" oninput="calculateTransformer()" value="230">
+            </div>
+            <div class="form-group">
+              <label>Secondary Voltage (Output)</label>
+              <input type="number" id="trSecVolt" oninput="calculateTransformer()" placeholder="Jaise: 12 ya 24">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Output Ampere Chahiye (A)</label>
+            <input type="number" step="0.5" id="trAmp" oninput="calculateTransformer()" placeholder="Jaise: 5">
+          </div>
+
+          <div class="hisab-preview-box">
+            <div class="hisab-row"><span>Core Area (Sq. Inch):</span> <strong id="trAreaOut">0.00 sq.in</strong></div>
+            <div class="hisab-row"><span>Max Transformer Power:</span> <strong class="text-green" id="trWattOut">0 Watt</strong></div>
+            <div class="hisab-row"><span>Turns Per Volt (TPV):</span> <strong class="text-yellow" id="trTpvOut">0 Turns/V</strong></div>
+            <div class="hisab-row hisab-total"><span>Primary Turns (Input):</span> <span id="trPriTurnsOut">0 Turns</span></div>
+            <div class="hisab-row hisab-total"><span>Secondary Turns (Output):</span> <span id="trSecTurnsOut">0 Turns</span></div>
+            <div class="hisab-row"><span>Suggested Wire SWG:</span> <strong style="color:#93c5fd;" id="trSwgOut">-</strong></div>
+          </div>
+        </div>
+
+        <!-- PANEL 3: DIODE & BRIDGE RECTIFIER GUIDE -->
+        <div id="compPanelDiode" class="comp-panel">
+          <div class="form-group">
+            <input type="text" id="searchDiode" onkeyup="filterDiodeList()" placeholder="🔍 Diode number khojein (Jaise: 4007, 5408, Zener, Bridge)...">
+          </div>
+          <div id="diodeGuideList"></div>
+        </div>
+
+        <!-- PANEL 4: CAPACITOR & IC / TRANSISTOR GUIDE -->
+        <div id="compPanelCapIc" class="comp-panel">
+          <div class="hisab-preview-box" style="border-color:#3b82f6;">
+            <div style="color:#93c5fd; font-weight:bold; margin-bottom:6px;">🔄 Capacitor Value Converter (µF ↔ nF ↔ pF)</div>
+            <div class="form-row" style="margin-bottom:6px;">
+              <div class="form-group">
+                <label>Value Likhein</label>
+                <input type="number" id="capValInput" oninput="convertCapacitor()" placeholder="Jaise: 0.1 ya 100">
+              </div>
+              <div class="form-group">
+                <label>Unit Chunein</label>
+                <select id="capUnitInput" onchange="convertCapacitor()">
+                  <option value="uf">µF (Microfarad / MFD)</option>
+                  <option value="nf">nF (Nanofarad)</option>
+                  <option value="pf">pF (Picofarad)</option>
+                </select>
+              </div>
+            </div>
+            <div class="hisab-row"><span>Result:</span> <strong class="text-yellow" id="capConvertOut">0 µF = 0 nF = 0 pF</strong></div>
+          </div>
+
+          <div class="comp-info-card">
+            <strong>⚙️ Motor Running & Starting Capacitor Guide:</strong><br>
+            • <b>Ceiling Fan:</b> 2.25 µF se 2.50 µF (440V AC)<br>
+            • <b>Cooler / Table Fan:</b> 4 µF se 6 µF (440V AC)<br>
+            • <b>0.5 HP Tullu Pump:</b> 8 µF se 10 µF<br>
+            • <b>1 HP Openwell / Monoblock:</b> 20 µF se 25 µF (Running)<br>
+            • <b>1.5 - 2 HP Submersible:</b> 36 µF se 50 µF Running + 100-150 µF Starting
+          </div>
+
+          <div class="comp-info-card">
+            <strong>🔌 Voltage Regulator ICs (78xx Series Pinout):</strong><br>
+            • <b>7805 (5V DC), 7809 (9V DC), 7812 (12V DC), 7815 (15V DC)</b><br>
+            • <b>Pinout (Samne se dekhne par):</b> Pin 1 = Input (+), Pin 2 = Ground (-), Pin 3 = Output (+)
+          </div>
+
+          <div class="comp-info-card">
+            <strong>🎛️ Aam Transistors, MOSFET & Optocoupler:</strong><br>
+            • <b>BC547 (NPN) / BC557 (PNP):</b> Relay driver & auto-switch circuit (Pin 1: Collector, Pin 2: Base, Pin 3: Emitter)<br>
+            • <b>IRFZ44N / IRF540N (N-Channel MOSFET):</b> 12V LED driver, inverter & SMPS switching (Pin 1: Gate, Pin 2: Drain, Pin 3: Source)<br>
+            • <b>PC817 (Optocoupler):</b> SMPS feedback & AC-DC isolation ke liye (Dot side Pin 1-2 LED, Pin 3-4 Phototransistor)
+          </div>
+        </div>
+
+      </div>
+
       <!-- 2. FULL DATA BACKUP & RESTORE -->
       <div class="card">
         <div class="card-title">☁️ Full App Backup & Restore (Data Safety)</div>
@@ -729,6 +986,16 @@
       { swg: '34 No.', mm: '0.234 mm', dbl: '37 + 37 No.' },
       { swg: '35 No.', mm: '0.213 mm', dbl: '38 + 38 No.' },
       { swg: '36 No.', mm: '0.193 mm', dbl: '39 + 39 No.' }
+    ];
+
+    const diodeReferenceList = [
+      { name: '1N4007 (Rectifier Diode)', spec: '1 Ampere | 1000 Volt', use: 'AC se DC power supply, charger, auto-switch aur relay coil protection (freewheeling) ke liye. (1N4001 se 1N4006 ki jagah lag sakta hai).' },
+      { name: '1N5408 (Heavy Rectifier)', spec: '3 Ampere | 1000 Volt', use: '3A battery charger, SMPS aur heavy DC supply ke liye. (1N5401 se 1N5407 ki jagah chalega).' },
+      { name: '6A4 / 6A10 (High Current Diode)', spec: '6 Ampere | 400V - 1000V', use: 'Battery charger aur heavy transformer bridge rectifier banane ke liye.' },
+      { name: 'FR107 / UF4007 (Fast Recovery)', spec: '1 Ampere | 1000 Volt (High Frequency)', use: 'SMPS aur LED driver circuit mein lagta hai. Iske badle normal 1N4007 kabhi na lagayein, warna garam hokar jal jayega.' },
+      { name: '1N4148 (Switching / Signal Diode)', spec: '200mA | 100 Volt (Glass Body)', use: 'Control circuit, logic gate aur auto-switch sensing circuit mein.' },
+      { name: 'Zener Diode (4.7V, 5.1V, 12V, 15V)', spec: '0.5W / 1W Voltage Regulator', use: 'Reverse bias mein lagaya jata hai. Voltage ko fix rakhne aur IC/MOSFET gate protection ke liye.' },
+      { name: 'DB107 / MB6S / KBP206 (Bridge IC)', spec: '1A - 2A | 600V - 1000V', use: 'LED driver aur chhote PCB mein 4 diode ki jagah ek hi 4-pin IC (~ ~ AC input, + - DC output).' }
     ];
 
     function toggleCustom(selectId, divId) {
@@ -1408,6 +1675,166 @@
       document.getElementById('resTotalMaterial').innerText = '₹' + totalCost;
     }
 
+    /* ==================== COMPONENT GUIDE FUNCTIONS ==================== */
+    function switchCompPanel(panelName) {
+      ['compPanelResistor', 'compPanelTransformer', 'compPanelDiode', 'compPanelCapIc'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+      ['cTabRes', 'cTabTrans', 'cTabDiode', 'cTabCapIc'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+
+      if (panelName === 'resistor') {
+        document.getElementById('compPanelResistor').classList.add('active');
+        document.getElementById('cTabRes').classList.add('active');
+      } else if (panelName === 'transformer') {
+        document.getElementById('compPanelTransformer').classList.add('active');
+        document.getElementById('cTabTrans').classList.add('active');
+      } else if (panelName === 'diode') {
+        document.getElementById('compPanelDiode').classList.add('active');
+        document.getElementById('cTabDiode').classList.add('active');
+      } else if (panelName === 'capic') {
+        document.getElementById('compPanelCapIc').classList.add('active');
+        document.getElementById('cTabCapIc').classList.add('active');
+      }
+    }
+
+    function toggleResistorBands() {
+      const mode = document.getElementById('resBandMode').value;
+      const isFive = (mode === '5');
+      document.getElementById('resB3Div').style.display = isFive ? 'block' : 'none';
+      document.getElementById('visBand3').style.display = isFive ? 'block' : 'none';
+      calculateResistor();
+    }
+
+    function calculateResistor() {
+      const mode = document.getElementById('resBandMode').value;
+      const b1El = document.getElementById('resB1');
+      const b2El = document.getElementById('resB2');
+      const b3El = document.getElementById('resB3');
+      const mulEl = document.getElementById('resMul');
+      const tolEl = document.getElementById('resTol');
+
+      document.getElementById('visBand1').style.backgroundColor = b1El.options[b1El.selectedIndex].getAttribute('data-color');
+      document.getElementById('visBand2').style.backgroundColor = b2El.options[b2El.selectedIndex].getAttribute('data-color');
+      document.getElementById('visBand3').style.backgroundColor = b3El.options[b3El.selectedIndex].getAttribute('data-color');
+      document.getElementById('visBandMul').style.backgroundColor = mulEl.options[mulEl.selectedIndex].getAttribute('data-color');
+      document.getElementById('visBandTol').style.backgroundColor = tolEl.options[tolEl.selectedIndex].getAttribute('data-color');
+
+      let digits = 0;
+      if (mode === '5') {
+        digits = (parseInt(b1El.value) * 100) + (parseInt(b2El.value) * 10) + parseInt(b3El.value);
+      } else {
+        digits = (parseInt(b1El.value) * 10) + parseInt(b2El.value);
+      }
+
+      const multiplier = parseFloat(mulEl.value);
+      const ohms = digits * multiplier;
+      const tol = tolEl.value;
+
+      let formatted = '';
+      if (ohms >= 1000000) {
+        formatted = (ohms / 1000000).toFixed(2).replace(/\.00$/, '') + ' MΩ';
+      } else if (ohms >= 1000) {
+        formatted = (ohms / 1000).toFixed(2).replace(/\.00$/, '') + ' kΩ';
+      } else {
+        formatted = ohms.toFixed(2).replace(/\.00$/, '') + ' Ω';
+      }
+
+      document.getElementById('resValueOutput').innerText = `${formatted} ${tol}`;
+    }
+
+    function calculateTransformer() {
+      const w = parseFloat(document.getElementById('trWidth').value) || 0;
+      const s = parseFloat(document.getElementById('trStack').value) || 0;
+      const priV = parseFloat(document.getElementById('trPriVolt').value) || 230;
+      const secV = parseFloat(document.getElementById('trSecVolt').value) || 0;
+      const amp = parseFloat(document.getElementById('trAmp').value) || 0;
+
+      if (w <= 0 || s <= 0) {
+        document.getElementById('trAreaOut').innerText = '0.00 sq.in';
+        document.getElementById('trWattOut').innerText = '0 Watt';
+        document.getElementById('trTpvOut').innerText = '0 Turns/V';
+        document.getElementById('trPriTurnsOut').innerText = '0 Turns';
+        document.getElementById('trSecTurnsOut').innerText = '0 Turns';
+        document.getElementById('trSwgOut').innerText = '-';
+        return;
+      }
+
+      const area = w * s;
+      const maxWatt = Math.round(area * area * 40);
+      const tpv = 7.5 / area;
+      const priTurns = Math.round(tpv * priV);
+      const secTurns = Math.round(tpv * secV * 1.05); // +5% load drop compensation
+
+      let swgText = '-';
+      if (amp > 0) {
+        if (amp <= 0.5) swgText = '28 - 30 SWG';
+        else if (amp <= 1) swgText = '25 - 26 SWG';
+        else if (amp <= 2) swgText = '22 - 23 SWG';
+        else if (amp <= 3) swgText = '20 - 21 SWG';
+        else if (amp <= 5) swgText = '18 - 19 SWG';
+        else if (amp <= 8) swgText = '16 - 17 SWG';
+        else swgText = '14 - 15 SWG (ya Double Wire)';
+      }
+
+      document.getElementById('trAreaOut').innerText = area.toFixed(2) + ' sq.in';
+      document.getElementById('trWattOut').innerText = maxWatt + ' VA (Watt)';
+      document.getElementById('trTpvOut').innerText = tpv.toFixed(2) + ' Turns/V';
+      document.getElementById('trPriTurnsOut').innerText = priTurns + ' Turns';
+      document.getElementById('trSecTurnsOut').innerText = secTurns + ' Turns';
+      document.getElementById('trSwgOut').innerText = swgText;
+    }
+
+    function renderDiodeGuide() {
+      const container = document.getElementById('diodeGuideList');
+      const q = (document.getElementById('searchDiode')?.value || '').toLowerCase();
+      const filtered = diodeReferenceList.filter(d => 
+        d.name.toLowerCase().includes(q) || 
+        d.spec.toLowerCase().includes(q) || 
+        d.use.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p style="color:#94a3b8; font-size:12px;">Koi diode record nahi mila.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(d => `
+        <div class="comp-info-card">
+          <strong>${d.name}</strong><br>
+          <span style="color:#34d399; font-weight:600;">Rating: ${d.spec}</span><br>
+          <span style="color:#cbd5e1;">${d.use}</span>
+        </div>
+      `).join('');
+    }
+
+    function filterDiodeList() {
+      renderDiodeGuide();
+    }
+
+    function convertCapacitor() {
+      const val = parseFloat(document.getElementById('capValInput').value) || 0;
+      const unit = document.getElementById('capUnitInput').value;
+      let uf = 0, nf = 0, pf = 0;
+
+      if (unit === 'uf') {
+        uf = val;
+        nf = val * 1000;
+        pf = val * 1000000;
+      } else if (unit === 'nf') {
+        uf = val / 1000;
+        nf = val;
+        pf = val * 1000;
+      } else {
+        uf = val / 1000000;
+        nf = val / 1000;
+        pf = val;
+      }
+
+      document.getElementById('capConvertOut').innerText = `${uf} µF = ${nf} nF = ${pf} pF`;
+    }
+
     function renderSwgTable() {
       const tbody = document.getElementById('swgTableBody');
       tbody.innerHTML = swgDataList.map(item => `
@@ -1482,6 +1909,8 @@
       renderWinding();
       togglePhaseFields();
       renderSwgTable();
+      calculateResistor();
+      renderDiodeGuide();
     };
   </script>
 </body>
